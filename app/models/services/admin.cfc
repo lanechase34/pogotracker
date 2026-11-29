@@ -1693,11 +1693,7 @@ component singleton accessors="true" {
 
         // Needed information per pokemon
         var pokemon = {
-            name: reReplace(
-                pokemonDoc.select("##overview-and-stats").text(),
-                "\s+in Pok.mon GO$",
-                ""
-            ),
+            name  : trim(pokemonDoc.select("##overview-and-stats h1").text()),
             number: trim(
                 replace(
                     pokedexInfo["Pokédex Number"] ?: "",
@@ -1707,7 +1703,7 @@ component singleton accessors="true" {
                 )
             ),
             type: pokemonDoc
-                .select("span[class*=officialImageTyping] > img")
+                .select("##overview-and-stats div[class*=_typing] > img")
                 .map((img) => {
                     return img.attr("title")
                 }),
@@ -1774,8 +1770,8 @@ component singleton accessors="true" {
             if(cells.size() < 3) return;
 
             // Check if this is the current pokemon
-            if(cells[1].select("a > span").text() == pokemon.name) {
-                var evolutionName   = cells[3].select("a > span").text();
+            if(cells[1].select("span[data-pokemon-chip-name]").text() == pokemon.name) {
+                var evolutionName   = cells[3].select("span[data-pokemon-chip-name]").text();
                 var evolutionNumber = cells[3]
                     .select("a")
                     .attr("href")

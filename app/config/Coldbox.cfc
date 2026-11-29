@@ -287,6 +287,7 @@ component {
                 "leekduck.com",
                 "nocookie.net",
                 "pokemondb.net",
+                "db.pokemongohub.net",
                 "pokemongo.com",
                 "pokemongohub.com",
                 "pokemongolive.com",
