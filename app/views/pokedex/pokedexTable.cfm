@@ -12,7 +12,7 @@
             (args.pokedexView == "costume" && currEntry.live) ||
             (args.pokedexView == "shadowshiny" && currEntry.shadowshiny) ||
             (args.pokedexView == "shadow" && currEntry.shadow) ||
-            (args.pokedexView == "shiny" && currEntry.shiny) ||
+            (args.pokedexView == "shiny" && currEntry.shiny && !currEntry.mega && !currEntry.giga) ||
             (args.pokedexView == "caught" && currEntry.live)
         >
             <cfset total++/>
