@@ -604,6 +604,61 @@ component extends="tests.resources.baseTest" asyncAll="false" {
             });
         });
 
+        describe("stats.update", () => {
+            afterEach(() => {
+                mockTrainer.actAsGuest();
+            });
+
+            it("Only updates a stat already tracked today", () => {
+                var target = {
+                    trainerid: trainerA.id,
+                    xp       : 1,
+                    caught   : 1,
+                    spun     : 1,
+                    walked   : 1
+                };
+                expect(passes(target, "stats.update", "trainerid", trainerA)).toBeFalse("nothing tracked today");
+
+                getInstance("services.stats").track(
+                    trainerid = trainerA.id,
+                    xp        = 1,
+                    caught    = 1,
+                    spun      = 1,
+                    walked    = 1
+                );
+                expect(passes(target, "stats.update", "trainerid", trainerA)).toBeTrue("tracked today");
+            });
+
+            it("Only updates your own stats", () => {
+                // trainerA tracked today above
+                var target = {
+                    trainerid: trainerA.id,
+                    xp       : 1,
+                    caught   : 1,
+                    spun     : 1,
+                    walked   : 1
+                };
+                expect(passes(target, "stats.update", "trainerid", trainerA)).toBeTrue("self");
+                expect(passes(target, "stats.update", "trainerid", admin)).toBeTrue("admin");
+                expect(passes(target, "stats.update", "trainerid", trainerB)).toBeFalse("other trainer");
+                expect(passes(target, "stats.update", "trainerid")).toBeFalse("guest");
+            });
+
+            it("Keeps the stat columns' limits", () => {
+                var target = {
+                    trainerid: trainerA.id,
+                    xp       : -1,
+                    caught   : "abc",
+                    spun     : 1,
+                    walked   : 100000000
+                };
+                expect(passes(target, "stats.update", "xp", trainerA)).toBeFalse("negative xp");
+                expect(passes(target, "stats.update", "caught", trainerA)).toBeFalse("non-numeric caught");
+                expect(passes(target, "stats.update", "spun", trainerA)).toBeTrue("valid spun");
+                expect(passes(target, "stats.update", "walked", trainerA)).toBeFalse("walked over the column limit");
+            });
+        });
+
         // pagination.orderBy trusts the column index, so the datatable constraints are what keep it in range
         describe("Datatable sort constraints", () => {
             it("Only allows a sort column the pokemon table has", () => {

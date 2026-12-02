@@ -149,9 +149,16 @@
                         </button>
                     <cfelseif prc.currEvent EQ "stats.overview" AND (prc.myProfile ?: false)>
                         <!--- Tracking is only for your own stats - not on a friend's overview --->
-                        <button id="trackStats" role="button" class="btn btn-primary" <cfif dateDiff("d", prc.trainerStatStruct.dateTracked, now()) LT 1>disabled</cfif>>
-                            <i class="bi bi-graph-up me-2"></i>Track Stats
-                        </button>
+                        <!--- Once today is tracked, the button edits today's stat --->
+                        <cfif dateDiff("d", prc.trainerStatStruct.dateTracked, now()) LT 1>
+                            <button id="trackStats" role="button" class="btn btn-primary">
+                                <i class="bi bi-pencil-square me-2"></i>Edit Stats
+                            </button>
+                        <cfelse>
+                            <button id="trackStats" role="button" class="btn btn-primary">
+                                <i class="bi bi-graph-up me-2"></i>Track Stats
+                            </button>
+                        </cfif>
                     <cfelseif prc.currEvent EQ "blog.read" AND (prc?.oCurrentUser?.hasPermission("admin") ?: false)>
                         <a href="/editblog/#encodeForHTML(prc.blog.id)#" id="editBlog" role="button" class="btn btn-primary">
                             <i class="bi bi-pencil-fill me-2"></i>Edit

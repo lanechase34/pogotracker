@@ -5,6 +5,7 @@ component extends="base" {
         leaderboard       : "GET",
         trackForm         : "GET",
         track             : "POST",
+        update            : "POST",
         getPokedexStats   : "GET",
         getMedalSummary   : "GET",
         getMedalProgress  : "GET",
@@ -96,16 +97,22 @@ component extends="base" {
 
     /**
      * Track daily stats form
+     * Once today is tracked, the form edits today's stat instead
      */
     function trackForm(event, rc, prc) secured="user" {
+        var currDate = now();
+
         prc.trainerid  = prc.oCurrentUser.getId();
-        prc.latestStat = statsService.getLatestStat(trainerid = prc.trainerid);
+        prc.todayStat  = statsService.getFromDay(trainerid = prc.trainerid, suppliedDate = currDate);
+        // The low-value warning compares against the stat before today's
+        prc.latestStat = statsService.getLatestStat(trainerid = prc.trainerid, before = currDate);
         event.setView(
             view     = "/views/stats/modal/track",
             nolayout = true,
             args     = {
-                currDate  : now(),
+                currDate  : currDate,
                 trainerid : prc.trainerid,
+                todayStat : isNull(prc.todayStat) ? "" : prc.todayStat,
                 latestStat: isNull(prc.latestStat) ? "" : prc.latestStat
             }
         );
@@ -143,6 +150,38 @@ component extends="base" {
         );
         if(!tracked) {
             jsonValidationFailure(event = event, message = "Unable To Track Stats");
+            return;
+        }
+
+        jsonOk(event = event);
+    }
+
+    /**
+     * Correct today's tracked stats
+     *
+     * @rc.trainerid (optional) defaults to current session
+     * @rc.xp        xp
+     * @rc.caught    caught
+     * @rc.spun      spun
+     * @rc.walked    walked
+     */
+    function update(event, rc, prc) secured="user" {
+        rc.trainerid = rc?.trainerid ?: prc.oCurrentUser.getId();
+
+        if(hasValidationErrors(target = rc, constraints = "stats.update")) {
+            jsonValidationFailure(event = event, message = "Unable To Update Stats");
+            return;
+        }
+
+        var updated = statsService.updateToday(
+            trainerid = parseNumber(rc.trainerid),
+            xp        = parseNumber(rc.xp),
+            caught    = parseNumber(rc.caught),
+            spun      = parseNumber(rc.spun),
+            walked    = parseNumber(rc.walked)
+        );
+        if(!updated) {
+            jsonValidationFailure(event = event, message = "Unable To Update Stats");
             return;
         }
 

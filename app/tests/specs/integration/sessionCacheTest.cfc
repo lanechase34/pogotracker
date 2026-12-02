@@ -47,6 +47,29 @@ component extends="tests.resources.baseTest" asyncAll="false" {
                 expect(trainerService.getCurrentLevel(auth.getUser().getId()).totalxp).toBe(numberFormat(123456, ","));
             });
 
+            it("Correcting today's stat updates the trainer's level on their next request", () => {
+                var trainer = mockTrainer.makeSignedIn();
+                var params  = {
+                    trainerid: trainer.id,
+                    xp       : 123456,
+                    caught   : 1,
+                    spun     : 1,
+                    walked   : 1
+                };
+
+                setup();
+                post(route = "/stats/track", params = params);
+                nextRequest();
+                expect(trainerService.getCurrentLevel(auth.getUser().getId()).totalxp).toBe(numberFormat(123456, ",")); // cached
+
+                params.xp = 654321;
+                setup();
+                post(route = "/stats/update", params = params);
+
+                nextRequest();
+                expect(trainerService.getCurrentLevel(auth.getUser().getId()).totalxp).toBe(numberFormat(654321, ","));
+            });
+
             it("An admin's edit of another trainer is seen by that trainer's next request", () => {
                 var target = mockTrainer.make(autoLogin = false);
                 trainerService.getFromId(target.id); // warm the cache

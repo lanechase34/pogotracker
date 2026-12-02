@@ -209,13 +209,15 @@ async function getTrackStats() {
                 }
 
                 submitHandler($trackStatsModal, $submitTrackStatsForm, false);
-                await submitTrackStats(packet, $submitTrackStatsForm, $trackStatsModal);
+                // Once today is tracked the form corrects it instead
+                const url = $trackStatsForm.dataset.mode === 'update' ? '/stats/update' : '/stats/track';
+                await submitTrackStats(url, packet, $submitTrackStatsForm, $trackStatsModal);
             });
 
             $trackStatsForm.addEventListener('input', () => {
                 if ($submitTrackStatsForm.dataset.confirmed) {
                     document.getElementById('statAlert').innerHTML = '';
-                    $submitTrackStatsForm.textContent = 'Submit';
+                    $submitTrackStatsForm.textContent = $submitTrackStatsForm.dataset.label ?? 'Submit';
                     delete $submitTrackStatsForm.dataset.confirmed;
                 }
             });
@@ -320,9 +322,9 @@ function resizeStatCards() {
     $medalProgressDiv.addEventListener('hidden.bs.collapse', onCollapseHidden);
 }
 
-async function submitTrackStats(packet, $btn, $modal) {
+async function submitTrackStats(url, packet, $btn, $modal) {
     return await postWrapper({
-        url: '/stats/track',
+        url,
         $loadingBtn: $btn,
         loading: $submitBtn,
         packet: JSON.stringify(packet),

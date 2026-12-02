@@ -53,9 +53,16 @@
                 <cfif prc.myProfile>
                     <div class="row g-0 pt-3">
                         <div class="col-auto ms-auto d-flex gap-2">
-                            <button id="trackStats" role="button" class="btn btn-dark btn-sm" <cfif dateDiff("d", prc.statStruct.dateTracked, now()) LT 1>disabled</cfif>>
-                                <i class="bi bi-graph-up me-1"></i>Track Stats
-                            </button>
+                            <!--- Once today is tracked, the button edits today's stat --->
+                            <cfif dateDiff("d", prc.statStruct.dateTracked, now()) LT 1>
+                                <button id="trackStats" role="button" class="btn btn-dark btn-sm">
+                                    <i class="bi bi-pencil-square me-1"></i>Edit Stats
+                                </button>
+                            <cfelse>
+                                <button id="trackStats" role="button" class="btn btn-dark btn-sm">
+                                    <i class="bi bi-graph-up me-1"></i>Track Stats
+                                </button>
+                            </cfif>
                             <button id="editProfile" role="button" class="btn btn-dark btn-sm">
                                 <i class="bi bi-pencil me-1"></i>Edit
                             </button>

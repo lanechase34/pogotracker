@@ -93,8 +93,19 @@ component extends="tests.resources.baseTest" asyncAll="false" {
                     expect(renderPage("/stats/overview")).toInclude("medalProgressDiv");
                 });
 
-                it("Track form, filled from the latest stat", () => {
-                    expect(renderPage("/stats/trackForm")).toInclude("data-latest-xp=""123456""");
+                it("Track form, editing today's tracked stat", () => {
+                    var html = renderPage("/stats/trackForm");
+                    expect(html).toInclude("Edit Stats for");
+                    expect(html).toInclude("data-mode=""update""");
+                    expect(html).toInclude("value=""123456""");
+                    // The only stat is today's, so there's nothing earlier to warn against
+                    expect(html).notToInclude("data-latest-xp");
+                });
+
+                it("Overview offers to edit today's tracked stat", () => {
+                    var html = renderPage("/stats/overview");
+                    expect(html).toInclude("Edit Stats");
+                    expect(html).notToInclude("Track Stats");
                 });
 
                 it("Pokedex stats", () => {

@@ -586,21 +586,22 @@ component {
             "pokedex.searchCustom": {search: searchConstraint, page: pageConstraint}
         };
 
-        var statHandler = {
-            "stats.track": {
+        // Shared by stats.track and stats.update - trackedToday says whether today's stat must already exist
+        var trackedStatConstraint = (required boolean trackedToday) => {
+            var mustExist = arguments.trackedToday;
+            return {
                 trainerid: {
                     required     : true,
                     type         : "numeric",
                     entityExists : {entityName: "trainer", pk: true},
                     securityCheck: {},
-                    // Stats are tracked once a day
+                    // Stats are tracked once a day, and only today's can be corrected
                     udf          : (value, target) => {
                         if(!isValid("integer", arguments.value)) return true; // entityExists reports a bad trainer
-                        return isNull(
-                            application.wirebox
-                                .getInstance("services.stats")
-                                .getFromDay(trainerid = arguments.value, suppliedDate = now())
-                        );
+                        var today = application.wirebox
+                            .getInstance("services.stats")
+                            .getFromDay(trainerid = arguments.value, suppliedDate = now());
+                        return isNull(today) != mustExist;
                     }
                 },
                 // Column limits - xp is a bigint, walked a numeric(10, 2)
@@ -628,7 +629,12 @@ component {
                     min     : 0,
                     max     : 99999999.99
                 }
-            },
+            };
+        };
+
+        var statHandler = {
+            "stats.track"            : trackedStatConstraint(trackedToday = false),
+            "stats.update"           : trackedStatConstraint(trackedToday = true),
             "stat.trackMedalProgress": {
                 medal: {
                     required    : true,

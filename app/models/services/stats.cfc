@@ -39,17 +39,24 @@ component singleton accessors="true" {
      * The trainer's most recent stat (by created date), null when they have none
      *
      * @trainerid trainer pk
+     * @before    (optional) only stats from days before this date's day
      */
-    public any function getLatestStat(required numeric trainerid) {
+    public any function getLatestStat(required numeric trainerid, date before) {
+        var params = {trainerid: {value: arguments.trainerid, cfsqltype: "integer"}};
+        if(!isNull(arguments.before)) {
+            params.before = {value: utilService.makeLowDate(arguments.before), cfsqltype: "timestamp"};
+        }
+
         var latest = queryExecute(
             "
             SELECT #variables.STAT_COLUMNS#
             FROM stat
             WHERE trainerid = :trainerid
+                #params.keyExists("before") ? "AND created < :before" : ""#
             ORDER BY created DESC, id DESC
             LIMIT 1
             ",
-            {trainerid: {value: arguments.trainerid, cfsqltype: "integer"}},
+            params,
             {returnType: "array"}
         );
         return utilService.firstRow(latest);
@@ -87,13 +94,61 @@ component singleton accessors="true" {
         );
         if(!inserted.recordCount) return false;
 
-        // Clears the trainer's stat cache entries whenever they track stats
+        clearTrackedCache(arguments.trainerid);
+        return true;
+    }
+
+    /**
+     * Corrects the stat the trainer already tracked today
+     * Returns false when there is no stat for today to update
+     */
+    public boolean function updateToday(
+        required numeric trainerid,
+        required numeric xp,
+        required numeric caught,
+        required numeric spun,
+        required numeric walked
+    ) {
+        var today   = now();
+        var updated = queryExecute(
+            "
+            UPDATE stat
+            SET xp = :xp, caught = :caught, spun = :spun, walked = :walked
+            WHERE trainerid = :trainerid
+                AND created >= :low AND created < :high
+            RETURNING id
+            ",
+            {
+                trainerid: {value: arguments.trainerid, cfsqltype: "integer"},
+                low      : {value: utilService.makeLowDate(today), cfsqltype: "timestamp"},
+                high     : {value: utilService.makeHighDate(today), cfsqltype: "timestamp"},
+                xp       : {value: arguments.xp, cfsqltype: "bigint"},
+                caught   : {value: arguments.caught, cfsqltype: "integer"},
+                spun     : {value: arguments.spun, cfsqltype: "integer"},
+                walked   : {
+                    value    : arguments.walked,
+                    cfsqltype: "decimal",
+                    scale    : 2
+                }
+            }
+        );
+        if(!updated.recordCount) return false;
+
+        clearTrackedCache(arguments.trainerid);
+        return true;
+    }
+
+    /**
+     * Evicts everything built from the trainer's tracked stats
+     *
+     * @trainerid trainer pk
+     */
+    private void function clearTrackedCache(required numeric trainerid) {
         trainerCache.clearByKeySnippet(getStatsCacheSnippet(arguments.trainerid), true);
         trainerCache.clear(getTopDeltasCacheKey(arguments.trainerid));
 
         // The cached trainer and their cached level are stale now
         trainerService.clearCache(arguments.trainerid);
-        return true;
     }
 
     /**
