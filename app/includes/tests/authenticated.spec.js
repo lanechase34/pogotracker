@@ -195,6 +195,59 @@ test.describe('Authenticated session', () => {
         });
     });
 
+    test.describe('Shiny pokedex view', () => {
+        test('Pokemon without a shiny are shown but cannot be registered', async ({ page }, testInfo) => {
+            // A mega never has a shiny to register - the test builds its own custom pokedex around one, then deletes it
+            const megaGrid = await page.request.get('/pokedex/getPokedex/region/mega/shiny/false');
+            expect(megaGrid.ok()).toBe(true);
+            const megaId = (await megaGrid.text()).match(/data-id="(\d+)"/)?.[1];
+            expect(megaId).toBeTruthy();
+            const csrf = await page.locator('meta[name="csrf-token"]').getAttribute('content');
+            const post = (url, body) =>
+                page.request.post(url, {
+                    // Same headers as postWrapper - fetch sends a string body as text/plain
+                    headers: {
+                        Accept: 'application/json',
+                        'Content-Type': 'text/plain;charset=UTF-8',
+                        'x-csrf-token': csrf,
+                    },
+                    data: JSON.stringify(body),
+                });
+
+            const added = await post('/pokedex/addCustomPokedex', {
+                name: `E2E shiny ${testInfo.project.name} ${Date.now()}`,
+                public: false,
+                pokemon: [megaId],
+            });
+            expect(added.ok(), `${added.status()} ${await added.text()}`).toBe(true);
+            const customid = (await added.json()).data.id;
+
+            try {
+                await page.goto(`/mycustompokedex/${customid}?shiny=true`, { waitUntil: 'load' });
+                await expect(page.locator('#pokedexGrid')).toHaveAttribute('data-view', 'shiny');
+
+                const cell = page.locator(`.pokemonCell[data-id="${megaId}"]`);
+                await expect(cell).toHaveClass(/unavailable/);
+                await expect(cell).not.toHaveAttribute('role', 'checkbox');
+                await expect(cell.locator('img.pokemonIcon')).toHaveAttribute('src', /\/images\/sprites\//);
+                await expect(page.locator('#monsRegistered')).toHaveText('0 / 0 Registered');
+
+                let registerCalls = 0;
+                page.on('request', (req) => {
+                    if (req.url().includes('/pokedex/register')) registerCalls++;
+                });
+
+                await cell.click();
+                await expect(cell).not.toHaveClass(/caught/);
+                await expect(page.locator('#monsRegistered')).toHaveText('0 / 0 Registered');
+                expect(registerCalls).toBe(0);
+            } finally {
+                const deleted = await post('/pokedex/deleteCustomPokedex', { customid });
+                expect(deleted.ok()).toBe(true);
+            }
+        });
+    });
+
     test.describe('Logout', () => {
         test('Clicking log out redirects to a logged out state', async ({ page }, testInfo) => {
             await openSidebarIfMobile(page, testInfo);

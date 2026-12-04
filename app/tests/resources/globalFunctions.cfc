@@ -127,6 +127,23 @@ component extends="coldbox.system.testing.BaseTestCase" {
     }
 
     /**
+     * One pokemon's whole cell in a rendered pokedex grid, from its data-id through the end of the cell
+     * Blank when the pokemon is not in the grid
+     *
+     * @html      rendered grid
+     * @pokemonid pokemon pk
+     */
+    public string function cellBlock(required string html, required numeric pokemonid) {
+        var start = find("data-id=""#arguments.pokemonid#""", arguments.html);
+        if(!start) return "";
+        return mid(
+            arguments.html,
+            start,
+            find("</div>", arguments.html, start) - start
+        );
+    }
+
+    /**
      * The @type of every node in a parsed JSON-LD @graph, in order
      */
     public array function getGraphTypes(required struct jsonLd) {

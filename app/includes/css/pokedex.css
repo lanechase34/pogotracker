@@ -22,6 +22,17 @@ body:not(.pokedex-locked) .pokemonCell:hover {
     background-color: #8fd9a8;
 }
 
+/* Shiny view - no shiny released (or mega/giga): faded, normal sprite, not registerable */
+.pokemonCell.unavailable,
+body.pokedex-locked .pokemonCell.unavailable {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+body:not(.pokedex-locked) .pokemonCell.unavailable:hover {
+    transform: none;
+}
+
 /* Shadow badge - same placement as .shadowIcon in global.css, one cached background instead of an img per cell */
 .shadowCell::after {
     content: '';

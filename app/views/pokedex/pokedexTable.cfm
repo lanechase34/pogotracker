@@ -6,15 +6,47 @@
 >
     <cfset registered = 0/>
     <cfset total = 0/>
+    <cfset unavailableCount = 0/>
     <cfloop index="i" item="currEntry" array="#args.pokedex#">
-        <cfif 
-            (args.pokedexView == "costumeshiny" && currEntry.shiny) ||
-            (args.pokedexView == "costume" && currEntry.live) ||
-            (args.pokedexView == "shadowshiny" && currEntry.shadowshiny) ||
-            (args.pokedexView == "shadow" && currEntry.shadow) ||
-            (args.pokedexView == "shiny" && currEntry.shiny && !currEntry.mega && !currEntry.giga) ||
-            (args.pokedexView == "caught" && currEntry.live)
-        >
+        <!--- Shiny views keep pokemon without a released shiny (and every mega/giga) as disabled cells with their normal sprite --->
+        <cfset shinyView = listFindNoCase("shiny,shadowshiny,costumeshiny", args.pokedexView) GT 0/>
+        <cfset shinyAvailable = args.pokedexView == "shadowshiny" ? currEntry.shadowshiny : (currEntry.shiny && !currEntry.mega && !currEntry.giga)/>
+        <cfset unavailable = shinyView && !shinyAvailable/>
+        <!--- Shadow views list shadow pokemon, every other view lists live pokemon --->
+        <cfset inView = args.shadow ? currEntry.shadow : currEntry.live/>
+        <cfif (shinyView && shinyAvailable) || (args.pokedexView != "hundo" && inView)>
+            <cfset cellLabel = "#currEntry.name##currEntry.costume ? ' #currEntry.costumetype#' : ''#"/>
+            <cfif unavailable>
+                <!--- Not registerable and left out of the registered tally --->
+                <cfset unavailableCount++/>
+                <div class="col d-flex justify-content-center align-items-center col-6 col-sm-6 col-md-4 col-lg-3 col-xl-2 col-xxl-1 pokemonCell unavailable<cfif args.shadow> shadowCell</cfif> parent pokemon-entry"
+                    data-id="#currEntry.id#"
+                    title="#encodeForHTMLAttribute("#cellLabel# - shiny not released")#"
+                    role="img"
+                    aria-label="#encodeForHTMLAttribute("#cellLabel#, shiny not released")#"
+                >
+                    <img
+                        class="pokemonIcon"
+                        width="#getSetting('pokemonIconSize')#"
+                        height="#getSetting('pokemonIconSize')#"
+                        decoding="async"
+                        <cfif i GT 10>loading="lazy"</cfif>
+                        src="/includes/images/sprites/#currEntry.sprite##getSetting('imageExtension')#"
+                    >
+
+                    <p class="mt-1 mb-0 small fw-semibold text-center text-capitalize">
+                        <cfif currEntry.costume>
+                            <span class="d-block fw-normal text-muted lh-1 costume-base-name">#currEntry.name#</span>
+                            #currEntry.costumetype#
+                        <cfelse>
+                            #currEntry.name#
+                        </cfif>
+                    </p>
+
+                    <span class="dex-number">#currEntry.number#</span>
+                </div>
+                <cfcontinue>
+            </cfif>
             <cfset total++/>
             <cfset caught = currEntry.registered && (
                     (args.pokedexView == "costumeshiny" && currEntry.dex_shiny) ||
@@ -37,10 +69,10 @@
                 data-hundo="#booleanFormat(currEntry.dex_hundo)#"
                 data-shadow="#booleanFormat(currEntry.dex_shadow)#"
                 data-shadowshiny="#booleanFormat(currEntry.dex_shadowshiny)#"
-                title="#encodeForHTMLAttribute("#currEntry.name##currEntry.costume ? ' #currEntry.costumetype#' : ''#")#"
+                title="#encodeForHTMLAttribute(cellLabel)#"
                 role="checkbox"
                 aria-checked="#caught ? 'true' : 'false'#"
-                aria-label="#encodeForHTMLAttribute("#currEntry.name##currEntry.costume ? ' #currEntry.costumetype#' : ''#")#"
+                aria-label="#encodeForHTMLAttribute(cellLabel)#"
                 tabindex="0"
             >
                 <img 
@@ -65,7 +97,7 @@
             </div>
         </cfif>
     </cfloop>
-    <cfif total EQ 0>
+    <cfif total EQ 0 && unavailableCount EQ 0>
         <!--- No valid pokemon exists for this view --->
         <div class="col-12 d-flex justify-content-center py-5">
             <div class="d-flex flex-column align-items-center text-center px-5 py-4 rounded border shadow-sm" style="max-width: 500px;">

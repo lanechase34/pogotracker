@@ -407,7 +407,10 @@ function createRegisterEvent(container) {
     if (!container || container.dataset.registerBound === 'true') return;
     container.dataset.registerBound = 'true';
 
-    delegate(container, 'mousedown', '.pokemonCell', async (evt, cell) => {
+    // Unavailable cells (shiny not released) are display only
+    const registerable = '.pokemonCell:not(.unavailable)';
+
+    delegate(container, 'mousedown', registerable, async (evt, cell) => {
         evt.preventDefault();
         if (pokedexStruct.lock === 'false') {
             pokedexStruct.mousedown = true;
@@ -416,7 +419,7 @@ function createRegisterEvent(container) {
     });
 
     // mouseover/mouseout bubble - ignore moves between a cell's own children to mimic mouseenter/mouseleave
-    delegate(container, 'mouseover', '.pokemonCell', (evt, cell) => {
+    delegate(container, 'mouseover', registerable, (evt, cell) => {
         if (cell.contains(/** @type {Node | null} */ (/** @type {MouseEvent} */ (evt).relatedTarget))) return;
         if (
             pokedexStruct.lock === 'false' &&
@@ -428,12 +431,12 @@ function createRegisterEvent(container) {
         }
     });
 
-    delegate(container, 'mouseout', '.pokemonCell', (evt, cell) => {
+    delegate(container, 'mouseout', registerable, (evt, cell) => {
         if (cell.contains(/** @type {Node | null} */ (/** @type {MouseEvent} */ (evt).relatedTarget))) return;
         cell.classList.remove('registering');
     });
 
-    delegate(container, 'keydown', '.pokemonCell', async (evt, cell) => {
+    delegate(container, 'keydown', registerable, async (evt, cell) => {
         const { key } = /** @type {KeyboardEvent} */ (evt);
         if ((key === ' ' || key === 'Enter') && pokedexStruct.lock === 'false') {
             evt.preventDefault();
@@ -541,7 +544,11 @@ async function switchPokedex({ region, $tableDiv, shadow = false, costume = fals
 
 function updateRegistered() {
     $monsRegistered.innerHTML = `${pokedexStruct.registered} / ${pokedexStruct.total} Registered`;
-    const percentage = /** @type {number} */ (pokedexStruct.registered) / /** @type {number} */ (pokedexStruct.total);
+    // Nothing registerable (e.g. a shiny view of only megas) counts as 0%, not complete
+    const percentage =
+        Number(pokedexStruct.total) > 0
+            ? /** @type {number} */ (pokedexStruct.registered) / /** @type {number} */ (pokedexStruct.total)
+            : 0;
     $monsRegistered.classList.remove('basic', 'bronze', 'silver', 'gold', 'diamond');
     if (percentage < 0.25) {
         $monsRegistered.classList.add('basic');
@@ -621,7 +628,9 @@ function copySearchString($btns, missing) {
         string += '';
     }
 
-    const cells = /** @type {NodeListOf<HTMLElement>} */ (document.querySelectorAll(`div.pokemonCell${condition}`));
+    const cells = /** @type {NodeListOf<HTMLElement>} */ (
+        document.querySelectorAll(`div.pokemonCell:not(.unavailable)${condition}`)
+    );
     let cellString = '';
     cells.forEach((cell) => {
         cellString += cell.dataset.form === 'true' ? `${cell.dataset.number},` : `+${cell.dataset.name},`;

@@ -51,11 +51,23 @@ component extends="tests.resources.baseTest" asyncAll="false" {
                 expect(html).toContain("data-id=""#gigaId#""");
             });
 
-            it("Hides mega and gigantamax entries in the shiny view", () => {
-                var html = customHtml(true);
-                expect(html).toContain("data-id=""#bulbasaurId#""");
-                expect(html).notToContain("data-id=""#megaId#""");
-                expect(html).notToContain("data-id=""#gigaId#""");
+            it("Shows mega and gigantamax entries as unavailable, with their normal sprite, in the shiny view", () => {
+                var html           = customHtml(true);
+                var bulbasaurBlock = globalFunctions.cellBlock(html, bulbasaurId);
+                expect(bulbasaurBlock).notToContain("shiny not released");
+                expect(bulbasaurBlock).toContain("role=""checkbox""");
+                expect(bulbasaurBlock).toContain("/shinysprites/");
+
+                for(var id in [megaId, gigaId]) {
+                    var block = globalFunctions.cellBlock(html, id);
+                    expect(block).toContain("shiny not released");
+                    expect(block).toContain("/sprites/");
+                    expect(block).notToContain("/shinysprites/");
+                    expect(block).notToContain("role=""checkbox""");
+                }
+
+                // Only the registerable entry counts toward the tally
+                expect(html).toContain("data-total=""1""");
             });
         });
     }
