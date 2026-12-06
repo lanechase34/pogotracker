@@ -1,18 +1,24 @@
 component extends="base" {
 
     function run(qb, mockdata) {
-        var pokedexOverrides = super.getPokedexOverrides();
+        var overrides = {
+            "envpokedexoverrides": super.getPokedexOverrides(),
+            "leekducknamemap"    : super.getNameOverrides(),
+            "enveventoverrides"  : super.getEventOverrides()
+        };
 
-        queryExecute(
-            "
-            INSERT INTO overrides (name, override)
-            VALUES (:name, CAST(:override AS jsonb))
-            ",
-            {
-                name    : {value: "envpokedexoverrides", cfsqltype: "varchar"},
-                override: {value: serializeJSON(pokedexOverrides), cfsqltype: "varchar"}
-            }
-        );
+        overrides.each((name, override) => {
+            queryExecute(
+                "
+                INSERT INTO overrides (name, override)
+                VALUES (:name, CAST(:override AS jsonb))
+                ",
+                {
+                    name    : {value: name, cfsqltype: "varchar"},
+                    override: {value: serializeJSON(override), cfsqltype: "varchar"}
+                }
+            );
+        });
     }
 
 }

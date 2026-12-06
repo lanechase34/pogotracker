@@ -731,24 +731,34 @@ component singleton accessors="true" {
     public array function getIndex() {
         return cache.getOrSet(
             "pokemon.getIndex",
+            () => groupByGeneration(getAll().filter((pokemon) => pokemon.live)),
+            getCacheTime() * 15,
+            getCacheTime() * 15
+        );
+    }
+    /**
+     * Options for the Pokedex index page's advanced filter, drawn from the pokemon it lists
+     *
+     * @return {types: [lower case, alphabetical], regions: [generation order]}
+     */
+    public struct function getIndexFilterOptions() {
+        return cache.getOrSet(
+            "pokemon.getIndexFilterOptions",
             () => {
-                var index  = [];
-                var groups = [:];
-                getAll().each((pokemon) => {
-                    if(!pokemon.live) return;
+                var types   = {};
+                var regions = [];
+                var entries = getIndex().reduce((result, group) => result.append(group.pokemon, true), []);
+                entries.append(getCostumeIndex(), true);
 
-                    var key = toString(pokemon.generation);
-                    if(!groups.keyExists(key)) {
-                        groups[key] = {
-                            generation: reReplace(key, "\.0+$", ""),
-                            region    : pokemon.region,
-                            pokemon   : []
-                        };
-                        index.append(groups[key]);
-                    }
-                    groups[key].pokemon.append(buildIndexEntry(pokemon));
+                entries.each((mon) => {
+                    types[lCase(mon.type1)] = true;
+                    if(mon.type2.len()) types[lCase(mon.type2)] = true;
+                    if(mon.region.len() && !regions.findNoCase(mon.region)) regions.append(mon.region);
                 });
-                return index;
+
+                var typeList = types.keyArray();
+                typeList.sort("textnocase");
+                return {types: typeList, regions: regions};
             },
             getCacheTime() * 15,
             getCacheTime() * 15
@@ -820,9 +830,50 @@ component singleton accessors="true" {
             sprite     : "/includes/images/sprites/#pokemon.sprite##getImageExtension()#",
             shinySprite: "/includes/images/shinysprites/#pokemon.sprite##getImageExtension()#",
             shiny      : pokemon.shiny ? true : false,
+            region     : pokemon.region ?: "",
+            variant    : getIndexVariant(pokemon),
             type1      : pokemon.type1,
             type2      : pokemon.type2 ?: ""
         };
+    }
+
+    /**
+     * Which advanced filter form checkbox a pokemon falls under
+     *
+     * @pokemon pokemon struct
+     *
+     * @return mega | giga | form | "" for a base form
+     */
+    private string function getIndexVariant(required struct pokemon) {
+        if(pokemon.mega) return "mega";
+        if(pokemon.giga) return "giga";
+        if(pokemon.form) return "form";
+        return "";
+    }
+
+    /**
+     * Group pokemon (already in generation order) into index entries per generation
+     *
+     * @pokemon pokemon structs ordered by generation
+     *
+     * @return array of {generation, region, pokemon: [index entries]}
+     */
+    private array function groupByGeneration(required array pokemon) {
+        var index  = [];
+        var groups = [:];
+        arguments.pokemon.each((mon) => {
+            var key = toString(mon.generation);
+            if(!groups.keyExists(key)) {
+                groups[key] = {
+                    generation: reReplace(key, "\.0+$", ""),
+                    region    : mon.region,
+                    pokemon   : []
+                };
+                index.append(groups[key]);
+            }
+            groups[key].pokemon.append(buildIndexEntry(mon));
+        });
+        return index;
     }
 
     /**

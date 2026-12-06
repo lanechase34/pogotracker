@@ -1,0 +1,509 @@
+{
+    "Ho-Oh": "Ho-oh",
+    "Zacian": "Zacian Hero of Many Battles",
+    "Meloetta": "Meloetta Aria Forme",
+    "Zamazenta": "Zamazenta Hero of Many Battles",
+    "Gimmighoul": "Gimmighoul Roaming Form",
+    "Scarf Lapras": {
+        "name": "Lapras",
+        "costumetype": "Drip"
+    },
+    "Burmy (Plant)": "Burmy Plant Cloak",
+    "Burmy (Sandy)": "Burmy Sandy Cloak",
+    "Burmy (Trash)": "Burmy Trash Cloak",
+    "Armored Mewtwo": {
+        "name": "Mewtwo",
+        "costumetype": "Armored"
+    },
+    "Deoxys (Speed)": "Deoxys Speed Forme",
+    "Kyurem (Black)": "Black Kyurem",
+    "Kyurem (White)": "White Kyurem",
+    "Deoxys (Attack)": "Deoxys Attack Forme",
+    "Deoxys (Normal)": "Deoxys Normal Forme",
+    "Frillish (Male)": "Frillish Male",
+    "Genesect (Burn)": "Genesect Burn Drive",
+    "Indeedee (Male)": "Indeedee Male",
+    "Party Hat Eevee": {
+        "name": "Eevee",
+        "costumetype": "Party Hat"
+    },
+    "Cake Hat Pikachu": {
+        "name": "Pikachu",
+        "costumetype": "Cake Hat"
+    },
+    "Deoxys (Defense)": "Deoxys Defense Forme",
+    "Genesect (Chill)": "Genesect Chill Drive",
+    "Genesect (Douse)": "Genesect Douse Drive",
+    "Genesect (Shock)": "Genesect Shock Drive",
+    "Gracidea Pikachu": {
+        "name": "Pikachu",
+        "costumetype": "Shaymin Flower"
+    },
+    "New Year Pikachu": {
+        "name": "Pikachu",
+        "costumetype": "New Year"
+    },
+    "Party Hat Gengar": {
+        "name": "Gengar",
+        "costumetype": "Party Hat"
+    },
+    "Party Hat Grimer": {
+        "name": "Grimer",
+        "costumetype": "Party Hat"
+    },
+    "Deerling (Autumn)": "Deerling Autumn Form",
+    "Deerling (Spring)": "Deerling Spring Form",
+    "Deerling (Summer)": "Deerling Summer Form",
+    "Deerling (Winter)": "Deerling Winter Form",
+    "Frillish (Female)": "Frillish Female",
+    "Furfrou (Natural)": "Furfrou",
+    "Giratina (Origin)": "Giratina Origin Forme",
+    "Halloween Pikachu": {
+        "name": "Pikachu",
+        "costumetype": "Halloween Hat"
+    },
+    "Indeedee (Female)": "Indeedee Female",
+    "May's Bow Pikachu": {
+        "name": "Pikachu",
+        "costumetype": "May's Bow"
+    },
+    "Party Hat Pikachu": {
+        "name": "Pikachu",
+        "costumetype": "Party Hat"
+    },
+    "Party Hat Wurmple": {
+        "name": "Wurmple",
+        "costumetype": "Party Hat"
+    },
+    "Red's Hat Pikachu": {
+        "name": "Pikachu",
+        "costumetype": "Red's Hat"
+    },
+    "Rei's Cap Pikachu": {
+        "name": "Pikachu",
+        "costumetype": "Rei's Cap"
+    },
+    "Santa Hat Pikachu": {
+        "name": "Pikachu",
+        "costumetype": "Santa Hat"
+    },
+    "Sun Crown Pikachu": {
+        "name": "Pikachu",
+        "costumetype": "Sun Crown"
+    },
+    "Tatsugiri (Curly)": "Tatsugiri (Curly Form)",
+    "Witch Hat Pikachu": {
+        "name": "Pikachu",
+        "costumetype": "Witch Hat"
+    },
+    "Dawn's Hat Pikachu": {
+        "name": "Pikachu",
+        "costumetype": "Dawn's Hat"
+    },
+    "Flower Crown Pichu": {
+        "name": "Pichu",
+        "costumetype": "Flower Crown"
+    },
+    "Flower Hat Pikachu": {
+        "name": "Pikachu",
+        "costumetype": "Spring Hat"
+    },
+    "Giratina (Altered)": "Giratina Altered Forme",
+    "Landorus (Therian)": "Landorus Therian Forme",
+    "Leaf's Hat Pikachu": {
+        "name": "Pikachu",
+        "costumetype": "Leaf's Hat"
+    },
+    "Lyra's Hat Pikachu": {
+        "name": "Pikachu",
+        "costumetype": "Lyra's Hat"
+    },
+    "Moon Crown Pikachu": {
+        "name": "Pikachu",
+        "costumetype": "Moon Crown"
+    },
+    "Party Hat Nidorino": {
+        "name": "Nidorino",
+        "costumetype": "Party Hat"
+    },
+    "Party Hat Squirtle": {
+        "name": "Squirtle",
+        "costumetype": "Party Hat"
+    },
+    "Safari Hat Pikachu": {
+        "name": "Pikachu",
+        "costumetype": "Safari Hat"
+    },
+    "Shellos (East Sea)": "Shellos East Sea",
+    "Shellos (West Sea)": "Shellos West Sea",
+    "Tatsugiri (Droopy)": "Tatsugiri (Droopy Form)",
+    "Tornadus (Therian)": "Tornadus Therian Forme",
+    "Calem's Hat Pikachu": {
+        "name": "Pikachu",
+        "costumetype": "Calem's Hat"
+    },
+    "Ethan's Hat Pikachu": {
+        "name": "Pikachu",
+        "costumetype": "Ethan's Hat"
+    },
+    "Flower Crown Togepi": {
+        "name": "Togepi",
+        "costumetype": "Flower Crown"
+    },
+    "Hilda's Hat Pikachu": {
+        "name": "Pikachu",
+        "costumetype": "Hilda's Hat"
+    },
+    "Lucas's Hat Pikachu": {
+        "name": "Pikachu",
+        "costumetype": "Lucas's Hat"
+    },
+    "Origin Forme Dialga": "Dialga Origin Forme",
+    "Origin Forme Palkia": "Palkia Origin Forme",
+    "Party Hat Bulbasaur": {
+        "name": "Bulbasaur",
+        "costumetype": "Party Hat"
+    },
+    "Party Hat Wobbuffet": {
+        "name": "Wobbuffet",
+        "costumetype": "Party Hat"
+    },
+    "Psyduck (Swim Ring)": {
+        "name": "Psyduck",
+        "costumetype": "Swim Ring"
+    },
+    "Squawkabilly (Blue)": "Squawkabilly Blue Plumage",
+    "Thundurus (Therian)": "Thundurus Therian Forme",
+    "Cherry Blossom Eevee": {
+        "name": "Eevee",
+        "costumetype": "Cherry Blossom"
+    },
+    "Enamorus (Incarnate)": "Enamorus Incarnate Forme",
+    "Flower Crown Buneary": {
+        "name": "Buneary",
+        "costumetype": "Flower Crown"
+    },
+    "Flower Crown Happiny": {
+        "name": "Happiny",
+        "costumetype": "Flower Crown"
+    },
+    "Landorus (Incarnate)": "Landorus Incarnate Forme",
+    "Meloetta Hat Pikachu": {
+        "name": "Pikachu",
+        "costumetype": "Meloetta Hat"
+    },
+    "Minior (Meteor Form)": "Minior",
+    "Nate's Visor Pikachu": {
+        "name": "Pikachu",
+        "costumetype": "Nate's Visor"
+    },
+    "Necrozma (Dusk Mane)": "Dusk Mane Necrozma",
+    "Party Hat Charmander": {
+        "name": "Charmander",
+        "costumetype": "Party Hat"
+    },
+    "Pyrite Crown Pikachu": {
+        "name": "Pikachu",
+        "costumetype": "Pyrite Crown"
+    },
+    "Quartz Crown Pikachu": {
+        "name": "Pikachu",
+        "costumetype": "Quartz Crown"
+    },
+    "Red Flower Flabébé": "Flabébé",
+    "Rosa's Visor Pikachu": {
+        "name": "Pikachu",
+        "costumetype": "Rosa's Visor"
+    },
+    "Serena's Hat Pikachu": {
+        "name": "Pikachu",
+        "costumetype": "Serena's Hat"
+    },
+    "Squawkabilly (Green)": "Squawkabilly Green Plumage",
+    "Squawkabilly (White)": "Squawkabilly White Plumage",
+    "Summer Style Pikachu": {
+        "name": "Pikachu",
+        "costumetype": "Summer Hat"
+    },
+    "Tatsugiri (Stretchy)": "Tatsugiri (Stretchy Form)",
+    "Tornadus (Incarnate)": "Tornadus Incarnate Forme",
+    "Brendan's Hat Pikachu": {
+        "name": "Pikachu",
+        "costumetype": "Brendan's Hat"
+    },
+    "Captain's Cap Pikachu": {
+        "name": "Pikachu",
+        "costumetype": "Cap's Hat"
+    },
+    "Flower Crown Cottonee": {
+        "name": "Cottonee",
+        "costumetype": "Flower Crown"
+    },
+    "Hilbert's Hat Pikachu": {
+        "name": "Pikachu",
+        "costumetype": "Hilbert's Hat"
+    },
+    "Modern Jacket Machamp": {
+        "name": "Machamp",
+        "costumetype": "Modern Jacket"
+    },
+    "Necrozma (Dawn Wings)": "Dawn Wings Necrozma",
+    "Oricorio (Pa'u Style)": "Oricorio Pa'u Style",
+    "Paldean Tauros (Aqua)": "Tauros Aqua Breed",
+    "Party Top Hat Pikachu": {
+        "name": "Pikachu",
+        "costumetype": "New Year's 2023"
+    },
+    "Shaymin Scarf Pikachu": {
+        "name": "Pikachu",
+        "costumetype": "Shaymin Scarf"
+    },
+    "Squawkabilly (Yellow)": "Squawkabilly Yellow Plumage",
+    "Thundurus (Incarnate)": "Thundurus Incarnate Forme",
+    "Winter Beanie Pikachu": {
+        "name": "Pikachu",
+        "costumetype": "Beanie"
+    },
+    "Amethyst Crown Pikachu": {
+        "name": "Pikachu",
+        "costumetype": "Amethyst Crown"
+    },
+    "Basculin (Red Striped)": "Basculin Red-Striped Form",
+    "Cherry Blossom Pikachu": {
+        "name": "Pikachu",
+        "costumetype": "Cherry Blossom"
+    },
+    "Holiday Attire Pikachu": {
+        "name": "Pikachu",
+        "costumetype": "Holiday 2023"
+    },
+    "Marathon Visor Pikachu": {
+        "name": "Pikachu",
+        "costumetype": "Marathon Visor"
+    },
+    "Oricorio (Baile Style)": "Oricorio Baile Style",
+    "Oricorio (Sensu Style)": "Oricorio Sensu Style",
+    "Paldean Tauros (Blaze)": "Tauros Blaze Breed",
+    "Pikachu Visor Squirtle": {
+        "name": "Squirtle",
+        "costumetype": "Pikachu Visor"
+    },
+    "Sinistea wearing a bow": {
+        "name": "Sinistea",
+        "costumetype": "Bow Phony Form"
+    },
+    "Trick or Treat Pikachu": {
+        "name": "Pikachu",
+        "costumetype": "Halloween 2023"
+    },
+    "Zacian (Crowned Sword)": "Crowned Sword Zacian",
+    "Aegislash (Blade Forme)": "Aegislash Blade Forme",
+    "Basculin (Blue Striped)": "Basculin Blue-Striped Form",
+    "Malachite Crown Pikachu": {
+        "name": "Pikachu",
+        "costumetype": "Malachite Crown"
+    },
+    "Paldean Tauros (Combat)": "Tauros Combat Breed",
+    "Pikachu Visor Bulbasaur": {
+        "name": "Bulbasaur",
+        "costumetype": "Pikachu Visor"
+    },
+    "Toxtricity (Amped Form)": "Toxtricity Amped Form",
+    "Winter Carnival Pikachu": {
+        "name": "Pikachu",
+        "costumetype": "Holiday"
+    },
+    "Zubat wearing a top hat": {
+        "name": "Zubat",
+        "costumetype": "Top Hat"
+    },
+    "Aegislash (Shield Forme)": "Aegislash Shield Forme",
+    "Akari's Kerchief Pikachu": {
+        "name": "Pikachu",
+        "costumetype": "Akari's Kerchief"
+    },
+    "Aquamarine Crown Pikachu": {
+        "name": "Pikachu",
+        "costumetype": "Aquamarine Crown"
+    },
+    "Candela Accessory Ponyta": {
+        "name": "Ponyta",
+        "costumetype": "Candela"
+    },
+    "Crobat wearing a top hat": {
+        "name": "Crobat",
+        "costumetype": "Top Hat"
+    },
+    "Enamorus (Therian Forme)": "Enamorus Therian Forme",
+    "Golbat wearing a top hat": {
+        "name": "Golbat",
+        "costumetype": "Top Hat"
+    },
+    "Oricorio (Pom-Pom Style)": "Oricorio Pom-Pom Style",
+    "Pikachu Visor Charmander": {
+        "name": "Charmander",
+        "costumetype": "Pikachu Visor"
+    },
+    "Maushold (Family of Four)": "Maushold Family of Four",
+    "Noibat wearing a headband": {
+        "name": "Noibat",
+        "costumetype": "Headband"
+    },
+    "Polteageist wearing a bow": {
+        "name": "Polteageist",
+        "costumetype": "Bow Phony Form"
+    },
+    "Toxtricity (Low Key Form)": "Toxtricity Low Key Form",
+    "Espeon wearing a sun scarf": {
+        "name": "Espeon",
+        "costumetype": "Day Scarf"
+    },
+    "Maushold (Family of Three)": "Maushold Family of Three",
+    "Zamazenta (Crowned Shield)": "Crowned Shield Zamazenta",
+    "Pikachu wearing a sun crown": {
+        "name": "Pikachu",
+        "costumetype": "Sun Crown"
+    },
+    "Polka Dot Party Hat Pikachu": {
+        "name": "Pikachu",
+        "costumetype": "Red Party Hat"
+    },
+    "Pikachu wearing a moon crown": {
+        "name": "Pikachu",
+        "costumetype": "Moon Crown"
+    },
+    "Umbreon wearing a moon scarf": {
+        "name": "Umbreon",
+        "costumetype": "Night Scarf"
+    },
+    "Dapper Pikachu with red accents": {
+        "name": "Pikachu",
+        "costumetype": "Dapper With Red Accents"
+    },
+    "Formal Pikachu with red accents": {
+        "name": "Pikachu",
+        "costumetype": "Formal With Red Accents"
+    },
+    "Dapper Pikachu with blue accents": {
+        "name": "Pikachu",
+        "costumetype": "Dapper With Blue Accents"
+    },
+    "Formal Pikachu with blue accents": {
+        "name": "Pikachu",
+        "costumetype": "Formal With Blue Accents"
+    },
+    "Pikachu wearing a Team Valor hat": {
+        "name": "Pikachu",
+        "costumetype": "Team Valor Hat"
+    },
+    "Pikachu wearing a varsity jacket": {
+        "name": "Pikachu",
+        "costumetype": "Varsity Jacket"
+    },
+    "World Championships 2022 Pikachu": {
+        "name": "Pikachu",
+        "costumetype": "Worlds 2022"
+    },
+    "World Championships 2023 Pikachu": {
+        "name": "Pikachu",
+        "costumetype": "World Championships 2023"
+    },
+    "World Championships 2024 Pikachu": {
+        "name": "Pikachu",
+        "costumetype": "World Championships 2024"
+    },
+    "World Championships 2026 Pikachu": {
+        "name": "Pikachu",
+        "costumetype": "World Championships 2026"
+    },
+    "Caterpie wearing a Poké Ball hat": {
+        "name": "Caterpie",
+        "costumetype": "Poké Ball Hat"
+    },
+    "Pikachu wearing a Team Mystic hat": {
+        "name": "Pikachu",
+        "costumetype": "Team Mystic Hat"
+    },
+    "Pikachu wearing a hat and capelet": {
+        "name": "Pikachu",
+        "costumetype": "Hat And Capelet"
+    },
+    "Charizard wearing Friede's goggles": {
+        "name": "Charizard",
+        "costumetype": "Friede's Goggles"
+    },
+    "Dapper Pikachu with yellow accents": {
+        "name": "Pikachu",
+        "costumetype": "Dapper With Yellow Accents"
+    },
+    "Formal Pikachu with yellow accents": {
+        "name": "Pikachu",
+        "costumetype": "Formal With Yellow Accents"
+    },
+    "Gigantamax Toxtricity (Amped Form)": "Gigantamax Toxtricity",
+    "Gimmighoul (10th Anniversary Coin)": {
+        "name": "Gimmighoul",
+        "costumetype": "10th Anniversary Coin"
+    },
+    "Charmander wearing Friede's goggles": {
+        "name": "Charmander",
+        "costumetype": "Friede's Goggles"
+    },
+    "Charmeleon wearing Friede's goggles": {
+        "name": "Charmeleon",
+        "costumetype": "Friede's Goggles"
+    },
+    "Pikachu wearing a Team Instinct hat": {
+        "name": "Pikachu",
+        "costumetype": "Team Instinct Hat"
+    },
+    "Gigantamax Toxtricity (Low Key Form)": "Gigantamax Toxtricity",
+    "Professor Willow's assistant Pikachu": {
+        "name": "Pikachu",
+        "costumetype": "Professor Willow's Assistant"
+    },
+    "Flying 5th Anniversary Balloons Pikachu": {
+        "name": "Pikachu",
+        "costumetype": "Flying 5th Anniversary"
+    },
+    "Gengar wearing a Spooky Festival costume": {
+        "name": "Gengar",
+        "costumetype": "Spooky Festival Costume"
+    },
+    "Gengar wearing a Tricks & Treats costume": {
+        "name": "Gengar",
+        "costumetype": "Tricks & Treats Costume"
+    },
+    "Vulpix wearing a Spooky Festival costume": {
+        "name": "Vulpix",
+        "costumetype": "Halloween"
+    },
+    "Flying Pikachu with Multicolored Balloons": {
+        "name": "Pikachu",
+        "costumetype": "Flying"
+    },
+    "Pikachu wearing a Cosmog-themed spacesuit": {
+        "name": "Pikachu",
+        "costumetype": "Cosmog-themed Spacesuit"
+    },
+    "Pikachu wearing a Tricks & Treats costume": {
+        "name": "Pikachu",
+        "costumetype": "Halloween 2023"
+    },
+    "Piplup wearing a Halloween Mischief costume": {
+        "name": "Piplup",
+        "costumetype": "Halloween"
+    },
+    "Rowlet wearing a Pokémon Halloween costume": {
+        "name": "Rowlet",
+        "costumetype": "Halloween"
+    },
+    "Froakie wearing a Pokémon Halloween costume": {
+        "name": "Froakie",
+        "costumetype": "Halloween"
+    },
+    "Drifblim wearing a Halloween Mischief costume": {
+        "name": "Drifblim",
+        "costumetype": "Halloween"
+    }
+}

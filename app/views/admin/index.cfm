@@ -45,6 +45,9 @@
                 <a href="/admin/readOverrides" class="list-group-item list-group-item-action d-flex align-items-center gap-3 py-3">
                     <i class="bi bi-sliders text-center text-body-secondary adminNavIcon"></i><span class="flex-grow-1">Env Pokemon Overrides</span><i class="bi bi-chevron-right small text-body-secondary"></i>
                 </a>
+                <a href="/admin/exportEvents" class="list-group-item list-group-item-action d-flex align-items-center gap-3 py-3">
+                    <i class="bi bi-calendar2-week text-center text-body-secondary adminNavIcon"></i><span class="flex-grow-1">Export Events</span><i class="bi bi-chevron-right small text-body-secondary"></i>
+                </a>
                 <a href="/admin/serverInfo" class="list-group-item list-group-item-action d-flex align-items-center gap-3 py-3">
                     <i class="bi bi-hdd-stack text-center text-body-secondary adminNavIcon"></i><span class="flex-grow-1">Server Info</span><i class="bi bi-chevron-right small text-body-secondary"></i>
                 </a>

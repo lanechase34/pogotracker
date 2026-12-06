@@ -372,12 +372,54 @@
     flex: 0 0 auto;
 }
 
+/* Advanced button + search input share one input group */
 .pokedex-filter {
-    width: 14rem;
+    width: 20rem;
 }
 
-.pokedex-shiny-toggle {
+.pokedex-shiny-toggle,
+.pokedex-advanced-toggle {
     white-space: nowrap;
+}
+
+.pokedex-advanced-menu {
+    width: 22rem;
+    max-width: calc(100vw - 2rem);
+}
+
+.pokedex-advanced-toggle .badge {
+    font-size: 0.65rem;
+    vertical-align: text-top;
+}
+
+/* Type pickers - nested dropdowns styled like the form-select beside them, with the type icon on each option */
+.pokedex-type-picker-toggle,
+.pokedex-type-picker-value,
+.pokedex-type-picker-menu .dropdown-item {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+}
+
+.pokedex-type-picker-value {
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+}
+
+/* At least as wide as its toggle, and never narrower than the longest option */
+.pokedex-type-picker-menu {
+    min-width: 100%;
+    width: max-content;
+    max-height: 16rem;
+    overflow-y: auto;
+    font-size: 0.875rem;
+}
+
+.pokedex-type-picker-icon {
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
 }
 
 .pokedex-shiny-toggle[aria-pressed='true'] {

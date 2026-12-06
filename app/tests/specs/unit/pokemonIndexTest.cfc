@@ -7,6 +7,8 @@ component extends="tests.resources.baseTest" asyncAll="false" {
 
         // Built once for the suite, so it reflects the current data rather than whatever was cached before
         appCache.clear("pokemon.getIndex");
+        appCache.clear("pokemon.getCostumeIndex");
+        appCache.clear("pokemon.getIndexFilterOptions");
     }
 
     function afterAll() {
@@ -28,6 +30,33 @@ component extends="tests.resources.baseTest" asyncAll="false" {
             {maxrows: 1}
         );
         return result.recordCount ? result.ses : "";
+    }
+
+    /**
+     * The getIndex entry for the first live non-costume pokemon matching the where clause, empty struct when none exist
+     */
+    private struct function findIndexEntry(required string where) {
+        var result = queryExecute(
+            "
+                SELECT ses
+                FROM pokemon
+                WHERE costume = false AND live = true AND #where#
+                ORDER BY number ASC
+            ",
+            {},
+            {maxrows: 1}
+        );
+        if(!result.recordCount) return {};
+
+        var found = {};
+        pokemonService
+            .getIndex()
+            .each((group) => {
+                group.pokemon.each((mon) => {
+                    if(mon.ses == result.ses) found = mon;
+                });
+            });
+        return found;
     }
 
     /**
@@ -131,6 +160,114 @@ component extends="tests.resources.baseTest" asyncAll="false" {
                 expect(appCache.lookup("pokemon.getIndex")).toBeFalse();
                 pokemonService.getIndex();
                 expect(appCache.lookup("pokemon.getIndex")).toBeTrue();
+            });
+        });
+
+        describe("Pokedex index entry variant", () => {
+            it("Is mega for a mega pokemon (even though megas are also forms)", () => {
+                var entry = findIndexEntry("mega = true");
+                if(entry.isEmpty()) return;
+                expect(entry.variant).toBe("mega");
+            });
+
+            it("Is giga for a gigantamax pokemon (even though gigas are also forms)", () => {
+                var entry = findIndexEntry("giga = true");
+                if(entry.isEmpty()) return;
+                expect(entry.variant).toBe("giga");
+            });
+
+            it("Is form for any other alternate form", () => {
+                var entry = findIndexEntry("form = true AND mega = false AND giga = false");
+                if(entry.isEmpty()) return;
+                expect(entry.variant).toBe("form");
+            });
+
+            it("Is empty for a base form", () => {
+                var entry = findIndexEntry("form = false AND mega = false AND giga = false");
+                expect(entry).notToBeEmpty();
+                expect(entry.variant).toBe("");
+            });
+
+            it("Carries the generation's region", () => {
+                var index = pokemonService.getIndex();
+                expect(index[1].pokemon[1].region).toBe(index[1].region);
+            });
+        });
+
+        describe("Pokedex index advanced filter options", () => {
+            beforeEach(() => {
+                appCache.clear("pokemon.getIndexFilterOptions");
+            });
+
+            it("Contains only plain data so it is safe to cache", () => {
+                var options = pokemonService.getIndexFilterOptions();
+                expect(options).toHaveKey("types,regions");
+                expect(options.types).toBeArray().notToBeEmpty();
+                expect(options.regions).toBeArray().notToBeEmpty();
+            });
+
+            it("Lists every type of a live pokemon once, lower case and alphabetical", () => {
+                var types = pokemonService.getIndexFilterOptions().types;
+
+                var expected = valueArray(
+                    queryExecute(
+                        "
+                            SELECT DISTINCT LOWER(type) AS type
+                            FROM (
+                                SELECT type1 AS type FROM pokemon WHERE costume = false AND live = true
+                                UNION
+                                SELECT type2 AS type FROM pokemon WHERE costume = false AND live = true
+                            ) types
+                            WHERE COALESCE(type, '') <> ''
+                        "
+                    ),
+                    "type"
+                );
+                expected.sort("textnocase");
+                expect(types).toBe(expected);
+
+                types.each((type) => expect(compare(type, lCase(type))).toBe(0, "#type# should be lower case"));
+            });
+
+            it("Only offers real types", () => {
+                var known = pokemonService.getTypes().map((type) => lCase(type));
+                pokemonService.getIndexFilterOptions().types.each((type) => expect(known).toInclude(type));
+            });
+
+            it("Lists each region with a live pokemon once, in generation order", () => {
+                var expected = valueArray(
+                    queryExecute(
+                        "
+                            SELECT generation.region
+                            FROM generation
+                            WHERE EXISTS (
+                                SELECT 1
+                                FROM pokemon
+                                WHERE pokemon.generation = generation.generation
+                                    AND pokemon.costume = false
+                                    AND pokemon.live = true
+                            )
+                            ORDER BY generation.generation ASC
+                        "
+                    ),
+                    "region"
+                );
+                // Fractional generations can share a region - the option list keeps its first appearance
+                var unique = [];
+                expected.each((region) => {
+                    if(!unique.findNoCase(region)) unique.append(region);
+                });
+
+                expect(pokemonService.getIndexFilterOptions().regions).toBe(unique);
+            });
+
+            it("Is cached after the first call and cleared with the pokemon caches", () => {
+                expect(appCache.lookup("pokemon.getIndexFilterOptions")).toBeFalse();
+                pokemonService.getIndexFilterOptions();
+                expect(appCache.lookup("pokemon.getIndexFilterOptions")).toBeTrue();
+
+                pokemonService.clearAllCaches();
+                expect(appCache.lookup("pokemon.getIndexFilterOptions")).toBeFalse();
             });
         });
 

@@ -1517,6 +1517,56 @@ component singleton accessors="true" {
     }
 
     /**
+     * Every public leekduck event pokedex and its spawns as JSON
+     */
+    public string function exportEvents() {
+        var rows = queryExecute(
+            "
+            SELECT custom.name, custom.link, custom.public, custom.begins, custom.ends, custom.commday,
+                pokemon.number, pokemon.name AS pokemonname, pokemon.gender, pokemon.costume, pokemon.costumetype
+            FROM custom
+            INNER JOIN custompokedex ON custompokedex.customid = custom.id
+            INNER JOIN pokemon ON pokemon.id = custompokedex.pokemonid
+            WHERE custom.trainerid = :trainerid
+                AND custom.link <> ''
+                AND custom.public = true
+            ORDER BY custom.begins, custom.link, pokemon.number, pokemon.name, pokemon.gender, pokemon.costumetype
+            ",
+            {trainerid: {value: trainerService.findByEmail(getSystemTrainer()).id, cfsqltype: "integer"}},
+            {returnType: "array"}
+        );
+
+        var events     = [];
+        var eventIndex = {}; // link -> position in events
+        var exportDate = (value) => isDate(value ?: "") ? dateTimeFormat(value, "yyyy-mm-dd'T'HH:nn:ss") : "";
+
+        rows.each((row) => {
+            if(!eventIndex.keyExists(row.link)) {
+                events.append({
+                    "name"   : row.name,
+                    "link"   : row.link,
+                    "public" : row.public,
+                    "begins" : exportDate(row.begins),
+                    "ends"   : exportDate(row.ends),
+                    "commday": row.commday,
+                    "pokemon": []
+                });
+                eventIndex[row.link] = events.len();
+            }
+
+            events[eventIndex[row.link]].pokemon.append({
+                "number"     : row.number,
+                "name"       : row.pokemonname,
+                "gender"     : row.gender,
+                "costume"    : row.costume,
+                "costumetype": row.costumetype
+            });
+        });
+
+        return serializeJSON(utilService.orderJson({"events": events}));
+    }
+
+    /**
      * Get Coldbox task info
      */
     public array function getTaskInfo() {

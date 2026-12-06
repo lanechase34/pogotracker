@@ -57,6 +57,9 @@ function initJsonEditor() {
         format(editor);
     });
 
+    // Read-only views (exports) have no save
+    if (!saveBtn) return;
+
     saveBtn.addEventListener('click', () => {
         // The page navigates on submit - one save per click
         if (/** @type {HTMLButtonElement} */ (saveBtn).disabled) return;
@@ -2048,6 +2051,9 @@ export const runtime = {
         initJsonEditor();
     },
     readnameoverrides: () => {
+        initJsonEditor();
+    },
+    exportevents: () => {
         initJsonEditor();
     },
 };

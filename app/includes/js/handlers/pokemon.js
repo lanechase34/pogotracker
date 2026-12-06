@@ -136,45 +136,201 @@ const trackActiveGeneration = ($jump, $sections) => {
 };
 
 /**
- * Client side filter over the server rendered grid - matches name, dex number, or type
+ * @typedef {object} PokedexEntry
+ * @property {HTMLElement} $li
+ * @property {string} text      free text search haystack
+ * @property {string} name      lower case name (plus costume type)
+ * @property {string} number
+ * @property {string} type1
+ * @property {string} type2     empty when single typed
+ * @property {string} region    lower case
+ * @property {boolean} shiny     shiny released
+ * @property {string} variant   mega | giga | form | '' for a base form
+ */
+
+// Form variant checkboxes - each name matches a data-variant value
+const VARIANTS = /** @type {const} */ (['mega', 'giga', 'form']);
+
+// Advanced filter form field names, each one kept in the URL under the same name (checkboxes as =1)
+const ADVANCED_FIELDS = /** @type {const} */ ([
+    'name',
+    'number',
+    'type1',
+    'type2',
+    'region',
+    'releasedshiny',
+    'unreleasedshiny',
+    ...VARIANTS,
+]);
+
+/**
+ * Checkboxes with data-exclusive="<other field name>" - checking one unchecks and disables the other
+ * @param {HTMLFormElement} $form
+ * @returns {() => void} re-sync every pair's disabled state from the current checked states
+ */
+const createExclusiveCheckboxes = ($form) => {
+    const pairs = /** @type {HTMLInputElement[]} */ ([...$form.querySelectorAll('input[data-exclusive]')]).map(
+        ($box) => ({
+            $box,
+            $other: /** @type {HTMLInputElement | null} */ ($form.elements.namedItem($box.dataset.exclusive ?? '')),
+        })
+    );
+
+    const sync = () =>
+        pairs.forEach(({ $box, $other }) => {
+            if (!$other) return;
+            if ($box.checked) $other.checked = false;
+            $other.disabled = $box.checked;
+        });
+
+    $form.addEventListener('change', (e) => {
+        if (/** @type {HTMLElement} */ (e.target).matches('input[data-exclusive]')) sync();
+    });
+    return sync;
+};
+
+/**
+ * Type pickers - a nested dropdown per type field (native selects can't show the icons) writing to a hidden input
+ * @param {HTMLFormElement} $form
+ * @param {() => void} onPick
+ * @returns {(name: string, value: string) => void} set a picker's value and label
+ */
+const createTypePickers = ($form, onPick) => {
+    /** @type {Map<string, {$input: HTMLInputElement, $value: HTMLElement | null, $items: HTMLElement[]}>} */
+    const pickers = new Map();
+    $form.querySelectorAll('[data-picker]').forEach(($el) => {
+        const $picker = /** @type {HTMLElement} */ ($el);
+        const name = $picker.dataset.picker ?? '';
+        const $input = /** @type {HTMLInputElement | null} */ ($form.elements.namedItem(name));
+        if (!$input) return;
+        pickers.set(name, {
+            $input,
+            $value: $picker.querySelector('.pokedex-type-picker-value'),
+            $items: /** @type {HTMLElement[]} */ ([...$picker.querySelectorAll('[data-value]')]),
+        });
+    });
+
+    /** @type {(name: string, value: string) => void} */
+    const set = (name, value) => {
+        const picker = pickers.get(name);
+        if (!picker) return;
+        const $item = picker.$items.find(($i) => $i.dataset.value === value) ?? picker.$items[0];
+        picker.$input.value = $item?.dataset.value ?? '';
+        picker.$items.forEach(($i) => $i.classList.toggle('active', $i === $item));
+        // Same icon + label as the chosen option
+        if (picker.$value && $item) picker.$value.innerHTML = $item.innerHTML;
+    };
+
+    $form.addEventListener('click', (e) => {
+        const $item = /** @type {HTMLElement | null} */ (
+            /** @type {HTMLElement} */ (e.target).closest('[data-picker] [data-value]')
+        );
+        const name = /** @type {HTMLElement | null} */ ($item?.closest('[data-picker]'))?.dataset.picker;
+        if (!$item || !name) return;
+        set(name, $item.dataset.value ?? '');
+        onPick();
+    });
+
+    return set;
+};
+
+/**
+ * Client side filter over the server rendered grid: the free text search (name, dex number, type)
+ * combined with the advanced filter menu's exact fields, shiny and form variant checkboxes
  * @param {HTMLInputElement} $input
+ * @param {HTMLFormElement | null} $advanced
  * @param {HTMLElement[]} $sections
  * @param {Map<string, HTMLElement>} $links
  * @param {() => void} refreshActive
  * @param {() => void} refreshHeights
  */
-const createPokedexFilter = ($input, $sections, $links, refreshActive, refreshHeights) => {
+const createPokedexFilter = ($input, $advanced, $sections, $links, refreshActive, refreshHeights) => {
     const $noResults = document.getElementById('pokedexNoResults');
+    const $advancedCount = document.getElementById('pokedexAdvancedCount');
     const groups = $sections.map(($section) => ({
         $section,
         $count: $section.querySelector('.pokedex-gen-count'),
-        entries: [...$section.querySelectorAll('li[data-search]')].map(($li) => ({
-            $li: /** @type {HTMLElement} */ ($li),
-            text: /** @type {HTMLElement} */ ($li).dataset.search ?? '',
-        })),
+        entries: [...$section.querySelectorAll('li[data-search]')].map(($el) => {
+            const $li = /** @type {HTMLElement} */ ($el);
+            const d = $li.dataset;
+            return /** @type {PokedexEntry} */ ({
+                $li,
+                text: d.search ?? '',
+                name: d.name ?? '',
+                number: d.number ?? '',
+                type1: d.type1 ?? '',
+                type2: d.type2 ?? '',
+                region: d.region ?? '',
+                shiny: d.shiny !== undefined,
+                variant: d.variant ?? '',
+            });
+        }),
     }));
+
+    /** @param {(typeof ADVANCED_FIELDS)[number]} name */
+    const field = (name) =>
+        /** @type {HTMLInputElement | HTMLSelectElement | undefined} */ (
+            $advanced?.elements.namedItem(name) ?? undefined
+        );
+
+    /** Current advanced values, trimmed + lower cased - '' means unset, a checked checkbox is '1' */
+    const readAdvanced = () =>
+        Object.fromEntries(
+            ADVANCED_FIELDS.map((name) => {
+                const $field = field(name);
+                if ($field instanceof HTMLInputElement && $field.type === 'checkbox') {
+                    return [name, $field.checked ? '1' : ''];
+                }
+                return [name, ($field?.value ?? '').trim().toLowerCase()];
+            })
+        );
 
     const apply = () => {
         // every whitespace separated term must match, '#' prefix allowed for numbers
         const terms = $input.value.toLowerCase().replaceAll('#', '').split(/\s+/).filter(Boolean);
+        const adv = readAdvanced();
+        const number = adv.number.replace(/^#/, '').replace(/^0+(?=\d)/, '');
+        // Checked variant boxes combine as "any of", none checked shows every variant
+        const variants = VARIANTS.filter((v) => adv[v]);
+
+        /** @param {PokedexEntry} e */
+        const matches = (e) =>
+            (!adv.name || e.name.includes(adv.name)) &&
+            (!number || e.number === number) &&
+            (!adv.type1 || e.type1 === adv.type1) &&
+            (!adv.type2 || (adv.type2 === 'none' ? !e.type2 : e.type2 === adv.type2)) &&
+            (!adv.region || e.region === adv.region) &&
+            (!adv.releasedshiny || e.shiny) &&
+            (!adv.unreleasedshiny || !e.shiny) &&
+            (!variants.length || variants.includes(/** @type {(typeof VARIANTS)[number]} */ (e.variant))) &&
+            terms.every((t) => e.text.includes(t));
+
+        const activeAdvanced = ADVANCED_FIELDS.filter((name) => adv[name]).length;
+        const filtering = terms.length > 0 || activeAdvanced > 0;
+
         let total = 0;
         groups.forEach(({ $section, $count, entries }) => {
             let shown = 0;
-            entries.forEach(({ $li, text }) => {
-                const match = terms.every((t) => text.includes(t));
-                $li.hidden = !match;
+            entries.forEach((e) => {
+                const match = matches(e);
+                e.$li.hidden = !match;
                 if (match) shown++;
             });
             total += shown;
             $section.hidden = shown === 0;
-            if ($count) $count.textContent = terms.length ? `${shown} / ${entries.length}` : `${entries.length}`;
+            if ($count) $count.textContent = filtering ? `${shown} / ${entries.length}` : `${entries.length}`;
             $links.get($section.id)?.classList.toggle('is-empty', shown === 0);
         });
         $noResults?.classList.toggle('d-none', total > 0);
+        if ($advancedCount) {
+            $advancedCount.textContent = String(activeAdvanced);
+            $advancedCount.classList.toggle('d-none', activeAdvanced === 0);
+        }
         // Filtered results render in full - estimates are only valid for unfiltered sections
-        document.body.classList.toggle('pokedex-filtering', terms.length > 0);
-        if (!terms.length) refreshHeights();
+        document.body.classList.toggle('pokedex-filtering', filtering);
+        if (!filtering) refreshHeights();
         setUrlParam('q', $input.value.trim());
+        ADVANCED_FIELDS.forEach((name) => setUrlParam(name, adv[name]));
         refreshActive();
     };
 
@@ -187,10 +343,54 @@ const createPokedexFilter = ($input, $sections, $links, refreshActive, refreshHe
             apply();
         }
     });
-    // Shared ?q= link, or a restored form value on back/forward navigation
-    const initial = new URLSearchParams(location.search).get('q');
+
+    /** @type {(name: string, value: string) => void} */
+    let setPicker = () => {};
+    let syncExclusive = () => {};
+    if ($advanced) {
+        // Registered before the form's change -> apply listener, so a checked box has unchecked its pair first
+        syncExclusive = createExclusiveCheckboxes($advanced);
+        setPicker = createTypePickers($advanced, () => {
+            debouncedApply.cancel();
+            apply();
+        });
+        $advanced.addEventListener('input', () => debouncedApply());
+        $advanced.addEventListener('change', () => debouncedApply());
+        $advanced.addEventListener('submit', (e) => {
+            e.preventDefault();
+            debouncedApply.cancel();
+            apply();
+        });
+        // reset fires before the fields are cleared, and leaves the pickers' hidden inputs alone
+        $advanced.addEventListener('reset', () =>
+            setTimeout(() => {
+                setPicker('type1', '');
+                setPicker('type2', '');
+                syncExclusive();
+                apply();
+            })
+        );
+    }
+
+    // Shared link (?q=, ?type1=, ...), or restored form values on back/forward navigation
+    const params = new URLSearchParams(location.search);
+    const initial = params.get('q');
     if (initial) $input.value = initial;
-    if ($input.value) apply();
+    ADVANCED_FIELDS.forEach((name) => {
+        const value = params.get(name) ?? '';
+        const $field = field(name);
+        if (!$field) return;
+        if ($field instanceof HTMLInputElement && $field.type === 'checkbox') {
+            // A link with both of an exclusive pair keeps the first one
+            const $other = /** @type {HTMLInputElement | null} */ (
+                $advanced?.elements.namedItem($field.dataset.exclusive ?? '') ?? null
+            );
+            $field.checked = value === '1' && !$other?.checked;
+        } else if (name === 'type1' || name === 'type2') setPicker(name, value.toLowerCase());
+        else if (value) $field.value = value;
+    });
+    syncExclusive();
+    if ($input.value || Object.values(readAdvanced()).some(Boolean)) apply();
 };
 
 /**
@@ -230,7 +430,8 @@ export const runtime = {
         trackStickyOffsets($toolbar);
         const refreshHeights = estimateSectionHeights($sections);
         const { $links, refresh } = trackActiveGeneration($jump, $sections);
-        createPokedexFilter($filter, $sections, $links, refresh, refreshHeights);
+        const $advanced = /** @type {HTMLFormElement | null} */ (document.getElementById('pokedexAdvanced'));
+        createPokedexFilter($filter, $advanced, $sections, $links, refresh, refreshHeights);
 
         const $shiny = /** @type {HTMLButtonElement | null} */ (document.getElementById('pokedexShiny'));
         if ($shiny) createShinyToggle($shiny);

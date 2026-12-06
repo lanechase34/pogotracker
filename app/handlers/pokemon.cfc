@@ -36,8 +36,9 @@ component extends="base" {
      * Viewlet rendering the body of the Pokedex index, cached in the template cache by views/pokemon/index
      */
     private string function indexContent(event, rc, prc) {
-        prc.pokedexIndex = pokemonService.getIndex();
-        prc.costumeIndex = pokemonService.getCostumeIndex();
+        prc.pokedexIndex  = pokemonService.getIndex();
+        prc.costumeIndex  = pokemonService.getCostumeIndex();
+        prc.filterOptions = pokemonService.getIndexFilterOptions();
         return view(view = "/views/pokemon/fragment/indexContent", nolayout = true);
     }
 

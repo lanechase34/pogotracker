@@ -35,6 +35,7 @@ component extends="base" secured="admin" {
         listLogs          : "GET",
         downloadLog       : "GET",
         downloadLogs      : "GET",
+        exportEvents      : "GET",
         requestLog        : "GET",
         getRequests       : "GET",
         updateSiteMap     : "POST",
@@ -569,6 +570,17 @@ component extends="base" secured="admin" {
             deleteFile = true
         );
         event.noRender();
+    }
+
+    /**
+     * Show every event pokedex and its spawns
+     */
+    function exportEvents(event, rc, prc) {
+        prc.description   = "Export Events";
+        prc.overridesJSON = adminService.exportEvents();
+        prc.readOnly      = true;
+
+        event.setView(view = "/views/admin/readOverrides");
     }
 
     function readOverrides(event, rc, prc) {

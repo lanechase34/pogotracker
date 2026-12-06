@@ -53,10 +53,107 @@
         >
             &##x2728; Shiny
         </button>
+        <!--- Advanced filter menu --->
         <div class="pokedex-filter">
             <label for="pokedexFilter" class="visually-hidden">Filter Pokémon by name, number, type, or costume</label>
-            <div class="input-group input-group-sm">
-                <span class="input-group-text"><i class="bi bi-funnel" aria-hidden="true"></i></span>
+            <!--- dropdown-center: Bootstrap reads it off the toggle's parent to center the menu under Advanced --->
+            <div class="input-group input-group-sm dropdown-center">
+                <button
+                    type="button"
+                    class="btn btn-outline-dark dropdown-toggle pokedex-advanced-toggle"
+                    id="pokedexAdvancedToggle"
+                    data-bs-toggle="dropdown"
+                    data-bs-auto-close="outside"
+                    aria-expanded="false"
+                    aria-controls="pokedexAdvanced"
+                >
+                    <i class="bi bi-sliders" aria-hidden="true"></i> Advanced
+                    <span class="badge rounded-pill text-bg-dark d-none" id="pokedexAdvancedCount"></span>
+                </button>
+                <form class="dropdown-menu p-3 pokedex-advanced-menu" id="pokedexAdvanced" autocomplete="off">
+                    <div class="row g-2">
+                        <div class="col-8">
+                            <label for="pokedexAdvName" class="form-label small fw-semibold mb-1">Name</label>
+                            <input type="search" id="pokedexAdvName" name="name" class="form-control form-control-sm" spellcheck="false">
+                        </div>
+                        <div class="col-4">
+                            <label for="pokedexAdvNumber" class="form-label small fw-semibold mb-1">##</label>
+                            <input type="number" id="pokedexAdvNumber" name="number" class="form-control form-control-sm" min="1" step="1" inputmode="numeric">
+                        </div>
+                        <!--- Native selects can't show images - each type picker is a nested dropdown writing to a hidden input --->
+                        <cfloop array="#[{name: 'type1', label: 'Type 1', none: false}, {name: 'type2', label: 'Type 2', none: true}]#" item="picker">
+                            <div class="col-6">
+                                <span class="form-label small fw-semibold mb-1 d-block" id="pokedexAdv-#picker.name#-label">#picker.label#</span>
+                                <input type="hidden" name="#picker.name#" value="">
+                                <div class="dropdown pokedex-type-picker" data-picker="#picker.name#">
+                                    <button
+                                        type="button"
+                                        class="form-select form-select-sm text-start pokedex-type-picker-toggle"
+                                        data-bs-toggle="dropdown"
+                                        aria-expanded="false"
+                                        aria-labelledby="pokedexAdv-#picker.name#-label pokedexAdv-#picker.name#-value"
+                                    >
+                                        <span class="pokedex-type-picker-value" id="pokedexAdv-#picker.name#-value">Any</span>
+                                    </button>
+                                    <ul class="dropdown-menu pokedex-type-picker-menu">
+                                        <li><button type="button" class="dropdown-item" data-value="">Any</button></li>
+                                        <cfif picker.none>
+                                            <li><button type="button" class="dropdown-item" data-value="none">None</button></li>
+                                        </cfif>
+                                        <cfloop array="#prc.filterOptions.types#" item="type">
+                                            <li>
+                                                <button type="button" class="dropdown-item" data-value="#encodeForHTMLAttribute(type)#">
+                                                    <img class="pokedex-type-picker-icon" src="/includes/images/typeicon/#encodeForURL(type)#.webp" width="20" height="20" alt="" loading="lazy" decoding="async">
+                                                    #encodeForHTML(uCase(left(type, 1)) & mid(type, 2, type.len()))#
+                                                </button>
+                                            </li>
+                                        </cfloop>
+                                    </ul>
+                                </div>
+                            </div>
+                        </cfloop>
+                        <div class="col-12">
+                            <label for="pokedexAdvRegion" class="form-label small fw-semibold mb-1">Region</label>
+                            <select id="pokedexAdvRegion" name="region" class="form-select form-select-sm">
+                                <option value="">Any</option>
+                                <cfloop array="#prc.filterOptions.regions#" item="region">
+                                    <option value="#encodeForHTMLAttribute(lCase(region))#">#encodeForHTML(region)#</option>
+                                </cfloop>
+                            </select>
+                        </div>
+                        <!--- Checking one shiny box disables the other --->
+                        <fieldset class="col-12">
+                            <legend class="form-label small fw-semibold mb-1">Shiny</legend>
+                            <div class="form-check form-check-inline mb-0">
+                                <input type="checkbox" class="form-check-input" id="pokedexAdvReleasedShiny" name="releasedshiny" value="1" data-exclusive="unreleasedshiny">
+                                <label class="form-check-label small" for="pokedexAdvReleasedShiny">Released shinies</label>
+                            </div>
+                            <div class="form-check form-check-inline mb-0 me-0">
+                                <input type="checkbox" class="form-check-input" id="pokedexAdvUnreleasedShiny" name="unreleasedshiny" value="1" data-exclusive="releasedshiny">
+                                <label class="form-check-label small" for="pokedexAdvUnreleasedShiny">Unreleased shinies</label>
+                            </div>
+                        </fieldset>
+                        <!--- Any boxes checked show only those variants, none checked shows everything --->
+                        <fieldset class="col-12">
+                            <legend class="form-label small fw-semibold mb-1">Forms</legend>
+                            <div class="form-check form-check-inline mb-0">
+                                <input type="checkbox" class="form-check-input" id="pokedexAdvMega" name="mega" value="1">
+                                <label class="form-check-label small" for="pokedexAdvMega">Mega</label>
+                            </div>
+                            <div class="form-check form-check-inline mb-0">
+                                <input type="checkbox" class="form-check-input" id="pokedexAdvGiga" name="giga" value="1">
+                                <label class="form-check-label small" for="pokedexAdvGiga">Gigantamax</label>
+                            </div>
+                            <div class="form-check form-check-inline mb-0 me-0">
+                                <input type="checkbox" class="form-check-input" id="pokedexAdvForm" name="form" value="1">
+                                <label class="form-check-label small" for="pokedexAdvForm">Other forms</label>
+                            </div>
+                        </fieldset>
+                        <div class="col-12 d-flex justify-content-end">
+                            <button type="reset" class="btn btn-sm btn-link link-dark px-0">Clear filters</button>
+                        </div>
+                    </div>
+                </form>
                 <input
                     type="search"
                     id="pokedexFilter"
@@ -106,7 +203,16 @@
                     <cfloop array="#section.pokemon#" item="mon">
                         <cfset costumeType = mon?.costumeType ?: "">
                         <cfset searchText = lCase("#costumeType# #mon.name# #mon.number# #mon.type1# #mon.type2##costumeType.len() ? " costume" : ""##mon.shiny ? " shiny" : ""#")>
-                        <li data-search="#encodeForHTMLAttribute(searchText)#"<cfif mon.shiny> data-shiny</cfif>>
+                        <li
+                            data-search="#encodeForHTMLAttribute(searchText)#"
+                            data-name="#encodeForHTMLAttribute(lCase(trim("#mon.name# #costumeType#")))#"
+                            data-number="#mon.number#"
+                            data-type1="#encodeForHTMLAttribute(lCase(mon.type1))#"
+                            data-type2="#encodeForHTMLAttribute(lCase(mon.type2))#"
+                            data-region="#encodeForHTMLAttribute(lCase(mon.region))#"
+                            data-variant="#mon.variant#"
+                            <cfif mon.shiny>data-shiny</cfif>
+                        >
                             <a class="pokedex-entry" href="#encodeForHTMLAttribute("/pokemon/#mon.ses##section.hrefHash#")#">
                                 <img
                                     class="pokedex-entry-sprite"
