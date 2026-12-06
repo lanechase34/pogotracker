@@ -98,6 +98,11 @@
                 <span class="badge rounded-pill #getSetting('logRequests') ? 'text-bg-success' : 'text-bg-secondary'#">Log Requests #getSetting('logRequests') ? 'On' : 'Off'#</span>
                 <span class="badge rounded-pill text-bg-light border">Fetch Count #getSetting('fetchCount')#</span>
                 <span class="badge rounded-pill text-bg-light border">Event Days #getSetting('eventDaysBefore')#</span>
+                <cfif getSetting('environment') EQ "development">
+                    <span class="badge rounded-pill #getSetting('shadowData') ? 'text-bg-success' : 'text-bg-secondary'#">Shadow Scrape #getSetting('shadowData') ? 'On' : 'Off'#</span>
+                    <span class="badge rounded-pill #getSetting('costumeData') ? 'text-bg-success' : 'text-bg-secondary'#">Costume Scrape #getSetting('costumeData') ? 'On' : 'Off'#</span>
+                    <span class="badge rounded-pill #getSetting('writeJson') ? 'text-bg-success' : 'text-bg-secondary'#">Write JSON #getSetting('writeJson') ? 'On' : 'Off'#</span>
+                </cfif>
             </div>
         </div>
     </div>
@@ -154,6 +159,26 @@
                                 <label class="form-check-label" for="logRequestsSwitch">Log Requests</label>
                             </div>
                         </div>
+                        <cfif getSetting('environment') EQ "development">
+                            <div class="col-12 mb-1">
+                                <div class="form-check form-switch">
+                                    <input class="form-check-input" type="checkbox" role="switch" id="shadowDataSwitch" name="shadowDataSwitch" <cfif getSetting('shadowData')>checked</cfif>>
+                                    <label class="form-check-label" for="shadowDataSwitch">Scrape Shadow Data <span class="text-body-secondary small">(off reads shadowdata.json)</span></label>
+                                </div>
+                            </div>
+                            <div class="col-12 mb-1">
+                                <div class="form-check form-switch">
+                                    <input class="form-check-input" type="checkbox" role="switch" id="costumeDataSwitch" name="costumeDataSwitch" <cfif getSetting('costumeData')>checked</cfif>>
+                                    <label class="form-check-label" for="costumeDataSwitch">Scrape Costume Data <span class="text-body-secondary small">(off reads costumes.json)</span></label>
+                                </div>
+                            </div>
+                            <div class="col-12 mb-1">
+                                <div class="form-check form-switch">
+                                    <input class="form-check-input" type="checkbox" role="switch" id="writeJsonSwitch" name="writeJsonSwitch" <cfif getSetting('writeJson')>checked</cfif>>
+                                    <label class="form-check-label" for="writeJsonSwitch">Write JSON Files <span class="text-body-secondary small">(pokedex, medals, moves, costumes)</span></label>
+                                </div>
+                            </div>
+                        </cfif>
                     </div>
                 </form>
             </div>

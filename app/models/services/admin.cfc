@@ -2570,9 +2570,10 @@ component singleton accessors="true" {
                     costume.shiny = true;
                 }
 
-                // Shiny sprite
+                // Shiny sprite - fetched even when the shiny isn't released yet, so it's on disk once it goes live
+                // A "none" source is the wiki's placeholder, not a real sprite
                 var shinySpritePath = "/includes/images/shinysprites/#costume.sprite##getImageExtension()#";
-                if(costume.shiny && len(shinySprite) && shinySprite.startsWith("http")) {
+                if(len(shinySprite) && shinySprite.startsWith("http") && !shinySprite.findNoCase("none")) {
                     if(fileExists("#getRootPath()##shinySpritePath#")) {
                         imageStats.existing++;
                     }

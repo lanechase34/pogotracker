@@ -399,6 +399,19 @@ component extends="base" secured="admin" {
         setSetting("eventDaysBefore", parseNumber(rc.eventDaysBefore));
         setSetting("logRequests", (rc?.logRequestsSwitch ?: "off") == "on");
 
+        // Dev only scraper switches
+        if(getSetting("environment") == "development") {
+            var shadowData  = (rc?.shadowDataSwitch ?: "off") == "on";
+            var costumeData = (rc?.costumeDataSwitch ?: "off") == "on";
+            var writeJson   = (rc?.writeJsonSwitch ?: "off") == "on";
+            setSetting("shadowData", shadowData);
+            setSetting("costumeData", costumeData);
+            setSetting("writeJson", writeJson);
+            adminService.setShadowData(shadowData);
+            adminService.setCostumeData(costumeData);
+            adminService.setWriteJson(writeJson);
+        }
+
         if(rc.eventLink.len()) {
             adminService.createEvent(eventLink = rc.eventLink);
         }

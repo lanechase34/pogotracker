@@ -378,7 +378,11 @@
 }
 
 .pokedex-shiny-toggle,
+/* Flex row so the icon, label, active filter badge and caret share one vertical center */
 .pokedex-advanced-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
     white-space: nowrap;
 }
 
@@ -389,7 +393,11 @@
 
 .pokedex-advanced-toggle .badge {
     font-size: 0.65rem;
-    vertical-align: text-top;
+}
+
+/* The gap already spaces the caret */
+.pokedex-advanced-toggle::after {
+    margin-left: 0;
 }
 
 /* Type pickers - nested dropdowns styled like the form-select beside them, with the type icon on each option */
