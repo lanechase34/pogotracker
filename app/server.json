@@ -1,6 +1,6 @@
 {
     "app":{
-        "cfengine":"lucee-light@7.1.2+191",
+        "cfengine":"lucee-light@7.1.2+195",
         "sessionCookieSameSite":"Lax",
         "sessionCookieSecure":"true",
         "sessionCookieHTTPOnly":"true"
