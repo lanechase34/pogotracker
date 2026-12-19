@@ -46,9 +46,24 @@ component singleton accessors="true" {
     ";
 
     // Scraped news/events cache keys
-    variables.NEWS_LIST_KEY      = "external.news.list";
-    variables.EVENT_LIST_KEY     = "external.events.list";
-    variables.EVENT_LOCATION_KEY = "external.events.locationSpecific";
+    variables.NEWS_LIST_KEY          = "external.news.list";
+    variables.EVENT_LIST_KEY         = "external.events.list";
+    variables.CURRENT_EVENT_LIST_KEY = "external.events.current";
+    variables.EVENT_LOCATION_KEY     = "external.events.locationSpecific";
+
+    // Leekduck event types left out of the events list
+    variables.SKIPPED_EVENT_TYPES = [
+        "Choose Your Path",
+        "GO Battle League",
+        "Raid Battles",
+        "Timed Research",
+        "GO Pass",
+        "Research",
+        "Season"
+    ];
+
+    // Leekduck "Local Time" event dates have no offset - they're read in this timezone (the event list labels its times EST)
+    variables.EVENT_LOCAL_TIMEZONE = "America/New_York";
 
     /**
      * Gets blog list sorted by created desc
@@ -797,27 +812,48 @@ component singleton accessors="true" {
     }
 
     /**
-     * Build array of upcoming events from leekduck
-     * The event list is scraped once and cached
+     * Build array of events from leekduck - events happening now first (current: true), then upcoming events
+     * Both lists are scraped once and cached, whether an event is happening now is checked on every call
+     * Events of a SKIPPED_EVENT_TYPES type are left out
      *
-     * @pageSize number of events to add
-     * @offset   number of upcoming events to skip
+     * @pageSize       number of events to add
+     * @offset         number of events to skip
+     * @includeCurrent false for only the upcoming events list
      */
     public array function getEvents(
-        numeric pageSize = application.cbController.getSetting("fetchCount"),
-        numeric offset   = 0
+        numeric pageSize       = application.cbController.getSetting("fetchCount"),
+        numeric offset         = 0,
+        boolean includeCurrent = true
     ) {
+        var rightNow      = now();
+        var currentEvents = [];
+        if(arguments.includeCurrent) {
+            // The happening now list also has events that start later on, so check each has started and not ended
+            currentEvents = getCurrentEventList().filter((event) => {
+                return !isSkippedEventType(event.type)
+                && dateCompare(event.datatimestamp, rightNow) <= 0
+                && dateCompare(event.endtimestamp, rightNow) > 0;
+            });
+        }
+
+        // An event that just started is in both lists - only list it once, as happening now
+        var currentLinks = {};
+        currentEvents.each((event) => {
+            currentLinks[event.link] = true;
+        });
+        var eventList = currentEvents.append(
+            getEventList().filter((event) => !isSkippedEventType(event.type) && !currentLinks.keyExists(event.link)),
+            true
+        );
+
         // Copy so the cached list entries are never mutated
         var events = pagination
-            .slicePage(
-                getEventList(),
-                arguments.offset,
-                arguments.pageSize
-            )
+            .slicePage(eventList, arguments.offset, arguments.pageSize)
             .map((event) => duplicate(event));
 
         events.each(
             (event) => {
+                event.current          = currentLinks.keyExists(event.link);
                 event.locationSpecific = isLocationSpecific(event.link);
             },
             true,
@@ -884,6 +920,83 @@ component singleton accessors="true" {
     }
 
     /**
+     * Scrape and cache the leekduck happening now events list
+     * Leekduck renders events that start later on into this list too (shown client side once started),
+     * so each keeps its start (datatimestamp) and end (endtimestamp) for getEvents to check
+     */
+    private array function getCurrentEventList() {
+        return cache.getOrSet(
+            variables.CURRENT_EVENT_LIST_KEY,
+            () => {
+                var events    = [];
+                var baseUrl   = "https://leekduck.com";
+                var eventsUrl = "https://leekduck.com/events/";
+
+                var eventsDoc  = scraperService.getData(eventsUrl);
+                var eventPosts = eventsDoc
+                    .body()
+                    .select("div.current-events")
+                    .select("span.event-header-item-wrapper");
+                eventPosts.each((post) => {
+                    var endTimestamp = parseEventDate(post.attr("data-event-end-date"));
+
+                    events.append({
+                        type: post
+                            .select("a")
+                            .select("div.event-item-wrapper")
+                            .select("p")
+                            ?.first()
+                            ?.text() ?: "",
+                        title: post
+                            .select("a")
+                            .select("div.event-item-wrapper")
+                            .select("div.event-item")
+                            .select("div.event-text-container")
+                            .select("div.event-text")
+                            .select("h2")
+                            .text(),
+                        timestamp: post.attr("data-event-local-time") == true ? post
+                            .select("a")
+                            .select("div.event-item-wrapper")
+                            .select("div.event-item")
+                            .select("div.event-text-container")
+                            .select("div.event-text")
+                            .select("p")
+                            .text() : "Ends: #dayOfWeekShortAsString(dayOfWeek(endTimestamp))#, #monthShortAsString(month(endTimestamp))# #day(endTimestamp)#, at #timeFormat(endTimestamp, "h:mm tt")# EST",
+                        link         : "#baseUrl##post.select("a").attr("href")#",
+                        datatimestamp: parseEventDate(post.attr("data-event-start-date-check")),
+                        endtimestamp : endTimestamp
+                    });
+                });
+
+                return events;
+            },
+            10,
+            10
+        );
+    }
+
+    /**
+     * Whether a leekduck event type is left out of the events list (SKIPPED_EVENT_TYPES, case ignored)
+     *
+     * @type event type, e.g. Choose Your Path
+     */
+    private boolean function isSkippedEventType(required string type) {
+        return variables.SKIPPED_EVENT_TYPES.findNoCase(trim(arguments.type)) > 0;
+    }
+
+    /**
+     * Parse a leekduck event date attribute
+     * Dates with an offset are exact, "Local Time" dates have none and are read in EVENT_LOCAL_TIMEZONE
+     *
+     * @value event date attribute, e.g. 2026-12-19T00:00:00 or 2026-12-22T21:00:00+00:00
+     */
+    private date function parseEventDate(required string value) {
+        var hasOffset = reFind("(Z|[+-]\d{2}:?\d{2})$", arguments.value) > 0;
+        return parseDateTime(date = arguments.value, timezone = hasOffset ? "UTC" : variables.EVENT_LOCAL_TIMEZONE);
+    }
+
+    /**
      * Whether a leekduck event page is tagged location specific
      * An event's tags don't change, so this is cached per link for 12 hours
      *
@@ -891,17 +1004,14 @@ component singleton accessors="true" {
      */
     private boolean function isLocationSpecific(required string link) {
         var eventLink = arguments.link;
-        return cache.getOrSet(
-            "#variables.EVENT_LOCATION_KEY#|link=#eventLink#",
-            () => !scraperService
-                .getData(eventLink)
-                .body()
-                .select("div.page-tags")
-                .select("div.tag.location-specific")
-                .isEmpty(),
-            720,
-            720
-        );
+        return cache.getOrSet("#variables.EVENT_LOCATION_KEY#|link=#eventLink#", () => !scraperService
+            .getData(eventLink)
+            .body()
+            .select("div.page-tags")
+            .select("div.tag.location-specific")
+            .isEmpty(),
+        720,
+        720);
     }
 
     /**

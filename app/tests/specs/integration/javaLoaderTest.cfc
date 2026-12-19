@@ -90,6 +90,32 @@ component extends="tests.resources.baseTest" asyncAll="false" {
                 ).notToBeEmpty("Event title (div.event-text h2) missing");
             });
 
+            it("Still renders the happening now events list blogService.getCurrentEventList reads", () => {
+                var posts = scraperService
+                    .getData("https://leekduck.com/events/")
+                    .body()
+                    .select("div.current-events")
+                    .select("span.event-header-item-wrapper");
+                expect(posts.size()).toBeGT(
+                    0,
+                    "No div.current-events span.event-header-item-wrapper on leekduck.com/events/"
+                );
+
+                var post = posts.first();
+                expect(post.attr("data-event-start-date-check")).notToBeEmpty("Event start (data-event-start-date-check) missing");
+                expect(post.attr("data-event-end-date")).notToBeEmpty("Event end (data-event-end-date) missing");
+                expect(post.select("a").attr("href")).toInclude("/events/");
+                expect(
+                    post.select("a")
+                        .select("div.event-item-wrapper")
+                        .select("div.event-item")
+                        .select("div.event-text-container")
+                        .select("div.event-text")
+                        .select("h2")
+                        .text()
+                ).notToBeEmpty("Event title (div.event-text h2) missing");
+            });
+
             it("Still renders an event page the way the createEventTest fixture has it", () => {
                 // A past event, so its content is fixed - any difference is a markup change and the fixtures need refetching
                 var slug    = "june-communityday2026";

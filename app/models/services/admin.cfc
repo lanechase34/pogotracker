@@ -1251,20 +1251,31 @@ component singleton accessors="true" {
     }
 
     /**
-     * Create events from leekduck - looks for upcoming pages labeled 'Event'
+     * Create events from leekduck - looks for upcoming pages labeled with one of the event types below
      *
      * @eventDaysBefore number of days before event starts to create custom pokedex
      */
     public void function createEvents(numeric eventDaysBefore = application.cbController.getSetting("eventDaysBefore")) {
-        // Get the events lists
-        var events = blogService.getEvents(application.cbController.getSetting("fetchCount") * 2);
+        var eventTypes = [
+            "Event",
+            "Community Day",
+            "Research Day",
+            "Raid Day",
+            "Pokémon Spotlight Hour"
+        ];
 
-        // Find events of type 'event' or 'community day' and < eventDaysBefore days away
+        // Get the upcoming events list
+        var events = blogService.getEvents(
+            pageSize       = application.cbController.getSetting("fetchCount") * 2,
+            includeCurrent = false
+        );
+
+        // Find events of a tracked type and < eventDaysBefore days away
         // Exclude 'location specific events'
         events.each((event) => {
             if(
                 !event.locationSpecific
-                && (event.type == "Event" || event.type == "Community Day")
+                && eventTypes.contains(event.type)
                 && dateDiff("d", now(), event.datatimestamp) <= eventDaysBefore
             ) {
                 createEvent(event.link);
@@ -1292,7 +1303,11 @@ component singleton accessors="true" {
             .select("h1.page-title")
             .text();
 
-        var isCommunityDay = eventTitle.findNoCase("Community Day");
+        // Community days, raid days and spotlight hours are hidden from the custom list but still show on the pokemon detail page
+        // Decided by title so events created manually from the admin page are flagged the same way
+        var isHidden = eventTitle.findNoCase("Community Day")
+        || eventTitle.findNoCase("Raid Day")
+        || eventTitle.findNoCase("Spotlight Hour");
 
         var currYear = year(now());
 
@@ -1431,7 +1446,7 @@ component singleton accessors="true" {
                 begins    = begins,
                 ends      = ends,
                 link      = arguments.eventLink,
-                commday   = isCommunityDay
+                commday   = isHidden
             );
             custom = customService.getFromId(customid);
 
