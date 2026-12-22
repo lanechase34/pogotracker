@@ -2526,7 +2526,7 @@ component singleton accessors="true" {
                     shadowshiny: false,
                     giga       : false,
                     evolutions : [],
-                    form       : false,
+                    form       : curr.formtype.len() > 0,
                     mega       : false,
                     attack     : 0,
                     hp         : 0,
@@ -2534,7 +2534,7 @@ component singleton accessors="true" {
                     gender     : "",
                     tradable   : true,
                     type       : ["Normal"],
-                    formtype   : "",
+                    formtype   : curr.formtype,
                     ses        : curr.ses,
                     moves      : [],
                     defense    : 0
@@ -2630,7 +2630,7 @@ component singleton accessors="true" {
                             && filterCostume.costumeType == costume.costumeType // match base stage
                             && !evolvedMon.mega
                             && !evolvedMon.giga
-                            && !evolvedMon.formtype.len()
+                            && (!evolvedMon.formtype.len() || getRegionalForms().contains(evolvedMon.formtype))
                         );
                     });
 
@@ -2719,6 +2719,16 @@ component singleton accessors="true" {
             imgSrc = sSrc;
         }
 
+        // The wiki labels regional forms with the base name - only the image filename has the region, e.g. Wooper_paldean_holiday.png
+        var formType = "";
+        for(var region in getRegionalForms()) {
+            if(reFindNoCase("_#region#[_.]", imgSrc)) {
+                formType = region;
+                name     = "#region# #name#";
+                break;
+            }
+        }
+
         var safeCostume = reReplace(costume, "[^A-Za-z0-9]+", "-", "all");
         safeCostume     = reReplace(safeCostume, "(^-+|-+$)", "", "all");
         var fileName    = "#number#_#name#_#safeCostume#";
@@ -2726,6 +2736,7 @@ component singleton accessors="true" {
         var curr = {
             number     : number,
             name       : name,
+            formtype   : formType,
             costume    : true,
             costumetype: safeCostume,
             fullcostume: costume,
