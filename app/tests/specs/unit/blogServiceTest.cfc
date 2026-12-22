@@ -199,6 +199,30 @@ component extends="tests.resources.baseTest" asyncAll="false" {
                 expect(events[1].current).toBeFalse();
             });
 
+            it("Gets only events still happening that started within the given days", () => {
+                var oldEvent              = duplicate(fakeCurrentEvents[1]);
+                oldEvent.title            = "Fake Old Event";
+                oldEvent.datatimestamp    = dateAdd("h", -73, now());
+                var recentEvent           = duplicate(fakeCurrentEvents[1]);
+                recentEvent.title         = "Fake Recent Event";
+                recentEvent.datatimestamp = dateAdd("h", -49, now());
+                cache.set(
+                    "external.events.current",
+                    duplicate(fakeCurrentEvents).append(oldEvent).append(recentEvent),
+                    10,
+                    10
+                );
+
+                var events = blogService.getStartedEvents(2);
+
+                expect(events.map((event) => event.title)).toBe([
+                    "Fake Live Event",
+                    "Fake Event 1",
+                    "Fake Recent Event"
+                ]);
+                expect(events[1].locationSpecific).toBeFalse();
+            });
+
             it("Does not modify the cached event list", () => {
                 blogService.getEvents(pageSize = 5, offset = 0);
 

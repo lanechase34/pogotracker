@@ -864,6 +864,31 @@ component singleton accessors="true" {
     }
 
     /**
+     * Events happening now that started at most this many days ago
+     *
+     * @days number of full days since the event started
+     */
+    public array function getStartedEvents(required numeric days) {
+        var rightNow = now();
+        var maxDays  = arguments.days;
+
+        // Copy so the cached list entries are never mutated
+        return getCurrentEventList()
+            .filter((event) => {
+                return !isSkippedEventType(event.type)
+                && dateCompare(event.datatimestamp, rightNow) <= 0
+                && dateCompare(event.endtimestamp, rightNow) > 0
+                && dateDiff("d", event.datatimestamp, rightNow) <= maxDays;
+            })
+            .map((event) => {
+                var started              = duplicate(event);
+                started.current          = true;
+                started.locationSpecific = isLocationSpecific(started.link);
+                return started;
+            });
+    }
+
+    /**
      * Scrape and cache the leekduck upcoming events list
      * Events that started more than 4 hours ago are excluded
      */

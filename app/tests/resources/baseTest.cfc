@@ -10,6 +10,7 @@ component extends="coldbox.system.testing.BaseTestCase" appMapping="/app" {
         super.beforeAll();
         stubRoutingCGI();
         application.wirebox.autowire(this);
+        captureQueuedMail();
 
         // Check if there is a lingering session (from error)
         if(session.keyExists("mocktrainerid")) {
@@ -67,6 +68,24 @@ component extends="coldbox.system.testing.BaseTestCase" appMapping="/app" {
         });
         routingService.injectMixin("getCGIElement", (required string cgiElement, any event) => {
             return state.values[arguments.cgiElement] ?: "";
+        });
+    }
+
+    /**
+     * Keep queued mail (bug emails) in queuedMail instead of the real queue
+     * The mail scheduler writes the real queue to testEmailPath once a minute, which could land in the middle of a spec
+     * that counts emails. Mail sent right away is not affected
+     */
+    private void function captureQueuedMail() {
+        var mailService = getInstance("MailService@cbmailservices");
+        var captured    = [];
+
+        variables.queuedMail = captured;
+
+        new coldbox.system.core.dynamic.MixerUtil().start(mailService);
+        mailService.injectMixin("queue", (required any mail) => {
+            captured.append(arguments.mail);
+            return createUUID();
         });
     }
 

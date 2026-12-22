@@ -390,6 +390,7 @@ component extends="base" secured="admin" {
     function saveState(event, rc, prc) {
         param name="rc.fetchCount"      default="1";
         param name="rc.eventDaysBefore" default="1";
+        param name="rc.eventDaysAfter"  default="1";
         param name="rc.eventLink"       default="";
         param name="rc.pokemonLink"     default="";
         param name="rc.pokemonJson"     default="";
@@ -397,6 +398,7 @@ component extends="base" secured="admin" {
         setSetting("signups", (rc?.signupsSwitch ?: "off") == "on");
         setSetting("fetchCount", parseNumber(rc.fetchCount));
         setSetting("eventDaysBefore", parseNumber(rc.eventDaysBefore));
+        setSetting("eventDaysAfter", parseNumber(rc.eventDaysAfter));
         setSetting("logRequests", (rc?.logRequestsSwitch ?: "off") == "on");
 
         // Dev only scraper switches

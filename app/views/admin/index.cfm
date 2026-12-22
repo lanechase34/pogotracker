@@ -97,7 +97,8 @@
                 <span class="badge rounded-pill #getSetting('signups') ? 'text-bg-success' : 'text-bg-secondary'#">Signups #getSetting('signups') ? 'On' : 'Off'#</span>
                 <span class="badge rounded-pill #getSetting('logRequests') ? 'text-bg-success' : 'text-bg-secondary'#">Log Requests #getSetting('logRequests') ? 'On' : 'Off'#</span>
                 <span class="badge rounded-pill text-bg-light border">Fetch Count #getSetting('fetchCount')#</span>
-                <span class="badge rounded-pill text-bg-light border">Event Days #getSetting('eventDaysBefore')#</span>
+                <span class="badge rounded-pill text-bg-light border">Event Days Before #getSetting('eventDaysBefore')#</span>
+                <span class="badge rounded-pill text-bg-light border">Event Days After #getSetting('eventDaysAfter')#</span>
                 <cfif getSetting('environment') EQ "development">
                     <span class="badge rounded-pill #getSetting('shadowData') ? 'text-bg-success' : 'text-bg-secondary'#">Shadow Scrape #getSetting('shadowData') ? 'On' : 'Off'#</span>
                     <span class="badge rounded-pill #getSetting('costumeData') ? 'text-bg-success' : 'text-bg-secondary'#">Costume Scrape #getSetting('costumeData') ? 'On' : 'Off'#</span>
@@ -127,6 +128,11 @@
                         <div class="col-12 mb-1">
                             <label for="eventDaysBefore" class="form-label">Event Days Before</label>
                             <input type="number" class="form-control" id="eventDaysBefore" name="eventDaysBefore" value="#getSetting('eventDaysBefore')#" required>
+                            <div class="invalid-feedback">Please provide a valid count.</div>
+                        </div>
+                        <div class="col-12 mb-1">
+                            <label for="eventDaysAfter" class="form-label">Event Days After</label>
+                            <input type="number" class="form-control" id="eventDaysAfter" name="eventDaysAfter" value="#getSetting('eventDaysAfter')#" required>
                             <div class="invalid-feedback">Please provide a valid count.</div>
                         </div>
                         <div class="col-12 mb-1">

@@ -23,21 +23,13 @@ component extends="coldbox.system.testing.BaseTestCase" {
         return testData.countRows("bug");
     }
 
-    public any function readEmail(string email = "") {
-        if(arguments.email.len()) {
-            var fileContent = fileRead("#application.cbController.getSetting("testEmailPath")#/#arguments.email#");
-        }
-        // Default to read the most recent email sent
-        else {
-            var emails = directoryList(
-                path    : "#application.cbController.getSetting("testEmailPath")#",
-                recurse : false,
-                listInfo: "query",
-                sort    : "DateLastModified desc"
-            );
-
-            var fileContent = fileRead("#application.cbController.getSetting("testEmailPath")#/#emails.name[1]#");
-        }
+    /**
+     * Parse a test email's html
+     *
+     * @email file name from listTestEmails - never pick one by date, emails can share a timestamp
+     */
+    public any function readEmail(required string email) {
+        var fileContent = fileRead("#application.cbController.getSetting("testEmailPath")#/#arguments.email#");
 
         // Email starts at DOCTYPE HTML. Select only this portion
         var mailBody = right(fileContent, fileContent.len() - fileContent.find("<!DOCTYPE html>") + 1);

@@ -145,7 +145,7 @@ component extends="tests.resources.baseTest" asyncAll="false" {
 
         describe("Security exceptions in error.onException", () => {
             it("Turns a csrf failure into a 403 without a bug email", () => {
-                var emailsBefore = globalFunctions.countTestEmails();
+                var queuedBefore = queuedMail.len();
                 for(
                     var type in [
                         "TokenNotFoundException",
@@ -158,7 +158,7 @@ component extends="tests.resources.baseTest" asyncAll="false" {
                     expect(event.getStatusCode()).toBe(403, type);
                     expect(event.getCurrentView()).toBe("/views/fragment/unauthorized", type);
                     expect(event.getValue("relocate_uri", "")).toBe("", type);
-                    expect(globalFunctions.countTestEmails()).toBe(emailsBefore, type);
+                    expect(queuedMail.len()).toBe(queuedBefore, type);
                 }
             });
 
@@ -196,6 +196,14 @@ component extends="tests.resources.baseTest" asyncAll="false" {
             it("Relocates page requests to the error page", () => {
                 var event = handleException("Application");
                 expect(event.getValue("relocate_uri")).toBe("/exception");
+            });
+
+            it("Queues one bug email", () => {
+                var queuedBefore = queuedMail.len();
+                handleException("Application");
+
+                expect(queuedMail.len()).toBe(queuedBefore + 1);
+                expect(queuedMail.last().getSubject()).toBe("BUG Found");
             });
 
             it("Does not relocate when the error page itself failed", () => {

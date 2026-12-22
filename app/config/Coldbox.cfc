@@ -82,6 +82,7 @@ component {
             },
             domain         : "https://pogotracker.app",
             domainProd     : "https://pogotracker.app",
+            eventDaysAfter : 2, // task keeps updating events up to 2 days after they start (while still happening), leekduck pages can change late
             eventDaysBefore: 3, // task pulls in events up to 3 days before they start before creating custom entries automatically
             favIcoVersion  : 5,
             fetchCount     : 7, // number of news/leekduck posts to fetch on home page

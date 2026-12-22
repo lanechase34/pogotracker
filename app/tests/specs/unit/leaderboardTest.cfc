@@ -15,10 +15,22 @@ component extends="tests.resources.baseTest" asyncAll="false" {
         );
         var first = createDateTime(year(boardDate), month(boardDate), 1, 12, 0, 0);
 
-        // Two stats in the month with a delta no seeded trainer can beat
+        // Two stats in the month with deltas no seeded trainer can beat
         [
-            {created: first, xp: 1},
-            {created: dateAdd("d", 1, first), xp: 5000000000000}
+            {
+                created: first,
+                xp     : 1,
+                caught : 1,
+                spun   : 1,
+                walked : 1
+            },
+            {
+                created: dateAdd("d", 1, first),
+                xp     : 5000000000000,
+                caught : 2000000000,
+                spun   : 2000000000,
+                walked : 90000000
+            }
         ].each((stat) => {
             testData.insertRow(
                 "stat",
@@ -26,9 +38,9 @@ component extends="tests.resources.baseTest" asyncAll="false" {
                     trainerid: trainer.id,
                     created  : stat.created,
                     xp       : stat.xp,
-                    caught   : 0,
-                    spun     : 0,
-                    walked   : 0
+                    caught   : stat.caught,
+                    spun     : stat.spun,
+                    walked   : stat.walked
                 }
             );
         });
@@ -78,6 +90,14 @@ component extends="tests.resources.baseTest" asyncAll="false" {
                         expect(leaderboard[index - 1].delta >= row.delta).toBeTrue();
                     }
                 });
+            });
+
+            it("Ranks by each stat", () => {
+                for(var stat in ["xp", "caught", "spun", "walked"]) {
+                    var leaderboard = statsService.getLeaderboard(date = boardDate, stat = stat);
+                    expect(leaderboard).notToBeEmpty(stat);
+                    expect(leaderboard[1].username).toBe(trainer.username, stat);
+                }
             });
 
             it("Caches per year and month, not just month", () => {

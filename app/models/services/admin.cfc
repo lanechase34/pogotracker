@@ -1251,11 +1251,15 @@ component singleton accessors="true" {
     }
 
     /**
-     * Create events from leekduck - looks for upcoming pages labeled with one of the event types below
+     * Create events from leekduck - looks for upcoming and recently started pages labeled with one of the event types below
      *
      * @eventDaysBefore number of days before event starts to create custom pokedex
+     * @eventDaysAfter  number of days after event starts to keep updating it, while it is still happening
      */
-    public void function createEvents(numeric eventDaysBefore = application.cbController.getSetting("eventDaysBefore")) {
+    public void function createEvents(
+        numeric eventDaysBefore = application.cbController.getSetting("eventDaysBefore"),
+        numeric eventDaysAfter  = application.cbController.getSetting("eventDaysAfter")
+    ) {
         var eventTypes = [
             "Event",
             "Community Day",
@@ -1268,6 +1272,15 @@ component singleton accessors="true" {
         var events = blogService.getEvents(
             pageSize       = application.cbController.getSetting("fetchCount") * 2,
             includeCurrent = false
+        );
+
+        // Add the events that already started - one that just started can be in both lists
+        var upcomingLinks = events.map((event) => event.link);
+        events.append(
+            blogService
+                .getStartedEvents(arguments.eventDaysAfter)
+                .filter((event) => !upcomingLinks.contains(event.link)),
+            true
         );
 
         // Find events of a tracked type and < eventDaysBefore days away
@@ -1459,6 +1472,8 @@ component singleton accessors="true" {
                 ends     = ends,
                 link     = arguments.eventLink
             );
+
+            auditService.auditSystem(event = "adminService.createEvent", detail = "Updated Event: #custom.name#");
         }
 
         // Begin event overrides

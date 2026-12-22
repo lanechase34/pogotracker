@@ -16,7 +16,8 @@ component extends="tests.resources.baseTest" asyncAll="false" {
             "Candela's Quest for Victory",
             "Frigibax Community Day",
             "Deino Community Day Classic",
-            "Pokémon GO Wild Area 2026: Global"
+            "Pokémon GO Wild Area 2026: Global",
+            "Fake Changing Event"
         ];
         eventNames.each((name) => {
             customHelperFunctions.deleteByName(name);
@@ -64,6 +65,29 @@ component extends="tests.resources.baseTest" asyncAll="false" {
 
                 return jsoup.parse(fileRead(path, "utf-8"), link);
             });
+    }
+
+    /**
+     * A minimal leekduck event page, for specs that need the page to change between runs
+     */
+    private string function fakeEventPage(
+        required string title,
+        required string starts,
+        required string ends,
+        required array pokemon
+    ) {
+        var items = arguments.pokemon
+            .map((name) => "<li class=""pkmn-list-item""><div class=""pkmn-name"">#name#</div></li>")
+            .toList("");
+
+        return "
+            <html><body>
+                <h1 class=""page-title"">#arguments.title#</h1>
+                <div class=""schedule-row"" data-kind=""start"" data-start=""#arguments.starts#T10:00:00""></div>
+                <div class=""schedule-row"" data-kind=""end"" data-start=""#arguments.ends#T20:00:00""></div>
+                <ul class=""pkmn-list-flex"">#items#</ul>
+            </body></html>
+        ";
     }
 
     function run() {
@@ -529,6 +553,77 @@ component extends="tests.resources.baseTest" asyncAll="false" {
                 expect(custom.link).toBe(eventLink);
                 expect(custom.begins).toBe(createDate(2026, 11, 14));
                 expect(custom.ends).toBe(createDate(2026, 11, 15));
+            });
+
+            it("Updates the existing event when its page changed, and audits the create and the update", () => {
+                var changingLink = "https://leekduck.com/events/fake-changing-event/";
+                var jsoup        = getInstance("javaloader:org.jsoup.Jsoup");
+                var audits       = [];
+                var page         = {
+                    html: fakeEventPage(
+                        title   = "Fake Changing Event",
+                        starts  = "2026-03-10",
+                        ends    = "2026-03-12",
+                        pokemon = ["Lapras", "Jynx"]
+                    )
+                };
+
+                var savedScraper = adminService.getScraperService();
+                var savedAudit   = adminService.getAuditService();
+                adminService.setScraperService(
+                    createEmptyMock("models.services.scraper").$("getData").$callback(() => jsoup.parse(page.html))
+                );
+                // MockBox never runs the callback of a void method, so auditSystem's return type can't be preserved
+                adminService.setAuditService(
+                    createEmptyMock("models.services.audit")
+                        .$(
+                            method             = "auditSystem",
+                            preserveReturnType = false,
+                            preserveArguments  = true
+                        )
+                        .$callback((required string event, required string detail) => {
+                            audits.append(arguments.detail);
+                        })
+                );
+
+                try {
+                    var countBefore = testData.countRows("custom");
+
+                    adminService.createEvent(changingLink);
+
+                    custom           = customService.findByLink(changingLink);
+                    var createdId    = custom.id;
+                    var createdNames = customHelperFunctions.getMembers(createdId).map((entry) => entry.name);
+                    expect(testData.countRows("custom")).toBe(countBefore + 1);
+                    expect(createdNames.sort("text")).toBe(["Jynx", "Lapras"]);
+                    expect(audits).toBe(["Created Event: Fake Changing Event"]);
+
+                    // Leekduck adds a pokemon, removes one and moves the end date
+                    page.html = fakeEventPage(
+                        title   = "Fake Changing Event",
+                        starts  = "2026-03-10",
+                        ends    = "2026-03-14",
+                        pokemon = ["Lapras", "Lunatone"]
+                    );
+                    adminService.createEvent(changingLink);
+
+                    custom           = customService.findByLink(changingLink);
+                    var updatedNames = customHelperFunctions.getMembers(createdId).map((entry) => entry.name);
+                    expect(testData.countRows("custom")).toBe(countBefore + 1);
+                    expect(custom.id).toBe(createdId);
+                    expect(custom.name).toBe("Fake Changing Event");
+                    expect(custom.begins).toBe(createDate(2026, 3, 10));
+                    expect(custom.ends).toBe(createDate(2026, 3, 14));
+                    expect(updatedNames.sort("text")).toBe(["Lapras", "Lunatone"]);
+                    expect(audits).toBe([
+                        "Created Event: Fake Changing Event",
+                        "Updated Event: Fake Changing Event"
+                    ]);
+                }
+                finally {
+                    adminService.setScraperService(savedScraper);
+                    adminService.setAuditService(savedAudit);
+                }
             });
 
             afterEach(() => {

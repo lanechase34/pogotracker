@@ -81,7 +81,7 @@ component extends="tests.resources.baseTest" asyncAll="false" {
                 });
 
                 it("Can register a new user", () => {
-                    var before = globalFunctions.countTestEmails();
+                    var before = globalFunctions.listTestEmails();
 
                     globalFunctions.storeRecaptcha("register");
 
@@ -110,7 +110,9 @@ component extends="tests.resources.baseTest" asyncAll="false" {
                     expect(auth.getUser().hasPermission("user")).toBeFalse();
 
                     // verification email sends on successful register
-                    expect(globalFunctions.countTestEmails()).toBe(before + 1);
+                    var sent = globalFunctions.listTestEmails().filter((name) => !before.contains(name));
+                    expect(sent.len()).toBe(1);
+                    variables.verificationEmail = sent[1]; // used in the verify test
                 });
 
                 it("Can verify a new user", () => {
@@ -118,9 +120,9 @@ component extends="tests.resources.baseTest" asyncAll="false" {
                     var event = get(route = "/verify", renderResults = true);
                     expect(event.getResponse().getStatusCode()).toBe(200);
 
-                    // Read most recent email to get the code
+                    // Read the email registering sent - the most recent one can be another test's with the same timestamp
                     var code = globalFunctions
-                        .readEmail()
+                        .readEmail(verificationEmail)
                         .select("##verificationCode")
                         .text();
 

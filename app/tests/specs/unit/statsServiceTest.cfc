@@ -139,15 +139,6 @@ component extends="tests.resources.baseTest" asyncAll="false" {
                 expect(getInstance("cachebox:trainerCache").get(cacheKey)).notToBeNull();
             });
 
-            it("Can get the leaderboard", () => {
-                for(var stat in ["xp", "caught", "spun", "walked"]) {
-                    var leaderboard = statsService.getLeaderboard(date = now(), stat = stat);
-                    expect(leaderboard).toBeArray();
-                    expect(leaderboard.len()).toBeGTE(1);
-                    expect(leaderboard.some((row) => row.username == trainer.username)).toBeTrue();
-                }
-            });
-
             it("Rejects a duplicate stat on the same day", () => {
                 // Today's stat was already tracked by "Can track stats for today"
                 expect(
